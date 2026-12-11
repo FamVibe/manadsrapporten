@@ -68,13 +68,31 @@ $env:ACCOUNTED_API_KEY="gnubok_sk_..."; npm start
 ACCOUNTED_API_KEY=gnubok_sk_... npm start
 ```
 
+**Starta med ett dubbelklick (Windows)**
+När du har hämtat koden en gång behöver du inte öppna PowerShell. Dubbelklicka på `start.cmd` i mappen `manadsrapporten`, så startar servern och webbläsaren öppnas. Stäng det svarta fönstret när du är klar. Vill du ha den på skrivbordet: högerklicka på `start.cmd`, välj Visa fler alternativ, Skicka till och Skrivbord (skapa genväg).
+
+**Slippa klistra in nyckeln varje gång**
+Spara nyckeln en gång i Windows. Kör det här i PowerShell, med din egen nyckel:
+
+```
+setx ACCOUNTED_API_KEY "gnubok_sk_..."
+```
+
+Logga ut från Windows och in igen, eller starta om datorn. Sedan hittar servern nyckeln själv varje gång du startar, och sidan visar din bokföring direkt. Använd en nyckel med bara läsbehörighet. Nyckeln ligger då sparad i ditt Windows-konto. Ta bort den när du inte vill ha den kvar:
+
+```
+reg delete HKCU\Environment /v ACCOUNTED_API_KEY /f
+```
+
+Du kan också återkalla nyckeln i Accounted under Inställningar, API och MCP.
+
 **3. Bara titta**
 Öppna `index.html` i webbläsaren, eller länken ovan. Då visas exempelföretaget.
 
 ## Säkerhet och integritet
 
 - **Bara läsning:** koden innehåller inga anrop som skriver till Accounted. I Claude får sidan bara använda sju verktyg, och alla läser. Den lokala servern gör bara GET-anrop mot Accounteds API.
-- **Nyckeln stannar hos dig:** API-nyckeln hålls bara i minnet i servern på din dator tills du stänger den. Den skickas bara till Accounted, aldrig till webbläsaren, och sparas aldrig på disk.
+- **Nyckeln stannar hos dig:** API-nyckeln hålls bara i minnet i servern på din dator tills du stänger den. Den skickas bara till Accounted, aldrig till webbläsaren, och sidan sparar den aldrig på disk. Vill du slippa klistra in den kan du själv välja att spara den i Windows, se Kom igång.
 - **Koppla från när du vill:** knappen Koppla från högst upp gör att servern glömmer nyckeln direkt, och sidan går tillbaka till exemplet. I Claude byter Visa exemplet till det påhittade företaget, så att du kan visa sidan utan dina siffror. Själva kopplingen till Accounted tar du bort i Claudes inställningar.
 - **Bara lokalt:** servern lyssnar bara på `127.0.0.1:5174` och svarar bara på anrop från den egna sidan.
 - **Testnycklar fungerar:** du kan prova med en testnyckel från Accounted (`gnubok_sk_test_...`).
@@ -128,6 +146,7 @@ Verktygen i Claude: `accounted_list_fiscal_periods`, `accounted_get_kpi_report`,
 
 - `index.html` är hela sidan, med exempelföretaget inbyggt
 - `server.js` är den lokala servern som hämtar från Accounteds API med din nyckel
+- `start.cmd` startar sidan med ett dubbelklick i Windows
 - `test.js` innehåller testerna
 - `docs/` innehåller bilderna och videorna. Allt i dem är påhittat, även företaget i kopplingsvideon.
 

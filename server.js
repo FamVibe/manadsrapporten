@@ -173,7 +173,7 @@ const server = http.createServer((req, res) => {
 server.listen(port, '127.0.0.1', () => {
   const url = `http://localhost:${port}/`;
   console.log(`Månadsrapporten körs på ${url}`);
-  console.log(KEY ? 'Accounted: API-nyckel hittad. Sidan läser din bokföring.' : 'Accounted: ingen API-nyckel än. Sidan visar ett exempelföretag tills du klistrar in nyckeln.');
+  console.log(KEY ? 'Accounted: API-nyckel hittad i ACCOUNTED_API_KEY. Sidan läser din bokföring.' : 'Accounted: ingen API-nyckel än. Sidan visar ett exempelföretag tills du klistrar in nyckeln.');
   console.log('Stoppa med Ctrl+C.');
   if (process.env.NO_OPEN) return;
   const cmd = process.platform === 'win32' ? `start "" "${url}"` : process.platform === 'darwin' ? `open "${url}"` : `xdg-open "${url}"`;
