@@ -24,6 +24,7 @@ https://github.com/FamVibe/manadsrapporten/raw/main/docs/demo.mp4
 - **Alla företag:** använder grupperna i Accounteds egen resultaträkning, så den fungerar för aktiebolag och enskild firma i alla branscher. Räkenskapsår som inte följer kalenderåret, och ett första år som är kortare eller längre än tolv månader, hanteras också.
 - **Ärliga siffror:** säger när siffrorna är preliminära, när banken inte har synkats på ett tag och när företaget använder kontantmetoden.
 - **Mobil och tangentbord:** fungerar på telefonen. Byt månad med piltangenterna och stäng verifikationerna med Esc. Rörelserna stängs av om du har valt minskade rörelser i datorns inställningar.
+- **Spara som PDF:** knappen PDF gör en A4-rapport för månaden med pengaflödet, alla grupper med belopp och andel, kassan, momsen, obetalda fakturor, de tre insikterna och året som tabell. Bra att spara, skicka till en kompanjon eller ta med till redovisningskonsulten.
 - **Inbyggt exempelföretag:** visar ett påhittat företag tills du kopplar din egen bokföring.
 - **Kopplingsguide med kontroll:** knappen Koppla Accounted visar stegen för att skapa och klistra in en nyckel. Sedan provar sidan varje del av Accounted och bockar av det som fungerar, eller säger vilken behörighet som saknas.
 
@@ -77,7 +78,7 @@ ACCOUNTED_API_KEY=gnubok_sk_... npm start
 - **Koppla från när du vill:** knappen Koppla från högst upp gör att servern glömmer nyckeln direkt, och sidan går tillbaka till exemplet. I Claude byter Visa exemplet till det påhittade företaget, så att du kan visa sidan utan dina siffror. Själva kopplingen till Accounted tar du bort i Claudes inställningar.
 - **Bara lokalt:** servern lyssnar bara på `127.0.0.1:5174` och svarar bara på anrop från den egna sidan.
 - **Testnycklar fungerar:** du kan prova med en testnyckel från Accounted (`gnubok_sk_test_...`).
-- **Inga extra beroenden:** servern använder inga externa paket. Sidan har ingen statistik och inga spårare. Det enda den hämtar utanför Accounted är typsnitten från Google Fonts.
+- **Inga extra beroenden:** servern använder inga externa paket. Sidan har ingen statistik och inga spårare. Det enda den hämtar utanför Accounted är typsnitten från Google Fonts, och PDF-verktyget jsPDF från cdnjs när du klickar på PDF. Själva PDF:en skapas i din webbläsare och skickas ingenstans.
 - **Exemplet är påhittat:** exempelföretaget och alla siffror i bilderna och videon är påhittade. Utan koppling skickar sidan inget någonstans.
 
 ## Tester

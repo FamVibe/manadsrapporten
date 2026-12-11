@@ -34,7 +34,8 @@ button{font:inherit;color:inherit}
 .who{color:var(--mut);font-size:15px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
 .src{display:inline-block;font-size:13px;line-height:1;padding:6px 9px 5px;border-radius:999px;background:var(--band);color:var(--mut)}
 .src.live{background:var(--keepS);color:#145c4b}
-.ctrl{display:flex;align-items:center;gap:10px}
+.ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.pdfmsg{font-size:14px;color:var(--mut);width:100%;text-align:right;min-height:0}
 .mnav{display:flex;align-items:center;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden}
 .mbtn{background:none;border:0;cursor:pointer;padding:7px 14px;font-size:18px;font-weight:650;line-height:1}
 .mbtn:disabled{opacity:.3;cursor:default}
@@ -186,7 +187,9 @@ pre code{background:none;padding:0;word-break:normal;white-space:pre}
 @media (max-width:560px){
  body{font-size:16px}
  .mast{padding-top:16px}
- .ctrl{width:100%;justify-content:space-between}
+ .ctrl{width:100%}
+ .mnav{flex:1 1 100%;justify-content:space-between}
+ #play{flex:1 1 auto;justify-content:center}
  .mname{min-width:0;white-space:nowrap;font-size:16px}
  .mbtn{padding:7px 11px}
  .btn{white-space:nowrap;font-size:15px;padding:8px 13px}
@@ -194,6 +197,7 @@ pre code{background:none;padding:0;word-break:normal;white-space:pre}
  .strip{gap:1px}
 }
 @media (prefers-reduced-motion:reduce){#sk .dots{animation:none;display:none}.ck.wait .ic{animation:none}}
+.pdfmsg:empty{display:none}
 @media print{.ctrl,.conn,.hint,.drill .x,.setup,.linkb{display:none}.state{background:none}}
 </style>
 </head>
@@ -210,6 +214,8 @@ pre code{background:none;padding:0;word-break:normal;white-space:pre}
    <button class="mbtn" id="next" aria-label="Nästa månad">›</button>
   </div>
   <button class="btn" id="play" type="button"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg><span>Spela upp året</span></button>
+  <button class="btn ghost" id="pdfBtn" type="button" disabled title="Spara månadens rapport som en PDF" aria-label="Spara månadens rapport som PDF"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v6.5M3 5l3 3 3-3M1.5 10.5h9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>PDF</button>
+  <span class="pdfmsg" id="pdfMsg" aria-live="polite"></span>
  </div>
 </header>
 
@@ -613,10 +619,10 @@ const OUTC=['#3c47a8','#5560bd','#7079cc','#8d95d9','#aab0e4','#c3c8ee','#d7daf3
 const colorOf=(f)=>{let i=0,o=0;const map={};for(const n of f.inc)map[n.key]=n.kind==='loss'?'#c2412d':INC[Math.min(i++,INC.length-1)];for(const n of f.out)map[n.key]=n.kind==='keep'?'#1f8a70':OUTC[Math.min(o++,OUTC.length-1)];return map};
 const darker=(hex,k=.45)=>{const n=parseInt(hex.slice(1),16);const c=[(n>>16)&255,(n>>8)&255,n&255].map(v=>Math.round(v*(1-k)+28*k));return `rgb(${c.join(',')})`};
 
-function layout(f,W){
- const narrow=W<700;
- const H=narrow?Math.max(300,Math.round(W*.85)):Math.round(Math.min(560,Math.max(380,W*.42)));
- const lab=narrow?0:Math.min(240,W*.21);
+function layout(f,W,o={}){
+ const narrow=W<700&&!o.bare;
+ const H=o.H||(narrow?Math.max(300,Math.round(W*.85)):Math.round(Math.min(560,Math.max(380,W*.42))));
+ const lab=o.bare||narrow?0:Math.min(240,W*.21);
  const nw=narrow?10:12,gap=narrow?6:10,pad=8;
  const x0=lab,x1=W/2-nw/2,x2=W-lab-nw;
  const n=Math.max(f.inc.length,f.out.length,1);
@@ -775,7 +781,7 @@ function renderUnpaid(u){
 }
 
 async function loadMonth(i,{fromPlay=false}={}){
- S.idx=Math.max(0,Math.min(i,S.months.length-1));
+ S.idx=Math.max(0,Math.min(i,S.months.length-1));S.view=null;$('pdfBtn').disabled=true;
  const gen=++S.gen;const mo=curMonth();const pid=S.period.id;
  renderMonthNav();renderStrip();closeDrill();
  const fP=memo(`is|${mo.key}`,()=>S.src.income(pid,mo.from,mo.to));
@@ -803,6 +809,7 @@ async function loadMonth(i,{fromPlay=false}={}){
  const avg=last3.length?last3.reduce((t,x)=>t+(+x.net||0),0)/last3.length:0;
  const runway=cash&&avg<0&&cash.close>0&&cash.close/-avg<12?cash.close/-avg:null;
  const tips=MR.insights({m:mo.m,prevM:S.idx>0?S.months[S.idx-1].m:null,flow:f,prev,unpaid:S.unpaid,today:S.today,vat,runway});
+ S.view={mo,flow:f,notes,cash,vat,tips,company:$('who').textContent,live:S.src.kind!=='demo'};$('pdfBtn').disabled=false;
  $('tips').innerHTML=tips.length?tips.map(t=>`<p class="tip" style="--c:${t.c}">${esc(t.t)}</p>`).join(''):'<p class="tip mut">Inget särskilt att lyfta den här månaden.</p>';
 }
 
@@ -883,6 +890,99 @@ sk.addEventListener('mouseleave',()=>{if(!S.drill)highlight(null)});
 $('legend').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){stopPlay();openDrill(b.getAttribute('data-k'));$('drill').scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'})}});
 $('drillX').addEventListener('click',closeDrill);
 let rw=0;addEventListener('resize',()=>{clearTimeout(rw);rw=setTimeout(()=>{if(S.shown){drawFlow(S.shown);if(S.drill)highlight(S.drill)}},120)});
+
+// ---------- PDF ----------
+let jsp=null;
+function loadPdf(){if(window.jspdf)return Promise.resolve(window.jspdf);return jsp||(jsp=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';sc.onload=()=>window.jspdf?res(window.jspdf):rej(new Error('PDF-verktyget laddades inte.'));sc.onerror=()=>{jsp=null;rej(new Error('Kunde inte ladda PDF-verktyget. Kontrollera internetanslutningen.'))};document.head.appendChild(sc)}))}
+// The flow without labels or moving dots, as a picture for the PDF.
+function flowPng(f,Wpx,Hpx){
+ const g=layout(f,Wpx,{bare:true,H:Hpx});const col=colorOf(f);
+ let s=`<svg xmlns="http://www.w3.org/2000/svg" width="${g.W}" height="${g.H}" viewBox="0 0 ${g.W} ${g.H}"><rect width="100%" height="100%" fill="#fff"/>`;
+ for(const n of g.L)s+=`<path d="${ribbon(n.x+g.nw,n.y,n.h,g.x1,n.my,n.h)}" fill="${col[n.key]}" fill-opacity="${n.kind==='loss'?.35:.55}"/>`;
+ for(const n of g.R)s+=`<path d="${ribbon(g.x1+g.nw,n.my,n.h,n.x,n.y,n.h)}" fill="${col[n.key]}" fill-opacity=".55"/>`;
+ s+=`<rect x="${g.x1}" y="${g.mid.y}" width="${g.nw}" height="${g.mid.h}" rx="3" fill="#1c2140"/>`;
+ for(const n of [...g.L,...g.R])s+=`<rect x="${n.x}" y="${n.y}" width="${g.nw}" height="${Math.max(n.h,2)}" rx="3" fill="${col[n.key]}"/>`;
+ s+='</svg>';
+ return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=g.W*2;c.height=g.H*2;const x=c.getContext('2d');x.scale(2,2);x.drawImage(img,0,0);res({url:c.toDataURL('image/png'),col})};img.onerror=()=>rej(new Error('Kunde inte rita flödet.'));img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)});
+}
+const fileSafe=t=>String(t).replace(/[^\p{L}\p{N} ._-]+/gu,' ').replace(/\s+/g,' ').trim();
+async function savePdf(){
+ const v=S.view;if(!v)return;
+ const btn=$('pdfBtn');btn.disabled=true;$('pdfMsg').textContent='Skapar PDF…';
+ try{
+  const {jsPDF}=await loadPdf();
+  const doc=new jsPDF({unit:'mm',format:'a4'});
+  const T=x=>String(x==null?'':x).replace(/−/g,'-').replace(/[  ]/g,' ');
+  const rgb=h=>{const n=parseInt(h.slice(1),16);return [(n>>16)&255,(n>>8)&255,n&255]};
+  const INK=[28,33,64],MUT=[88,94,125],RULE=[223,225,234];
+  const M=18,PW=210,PH=297,W=PW-2*M;let y=M;
+  const need=h=>{if(y+h>PH-M-8){doc.addPage();y=M}};
+  const font=(st,sz,c=INK)=>{doc.setFont('helvetica',st);doc.setFontSize(sz);doc.setTextColor(...c)};
+  const para=(t,x,w,sz=10,c=INK,lh=4.6)=>{font('normal',sz,c);const ls=doc.splitTextToSize(T(t),w);need(ls.length*lh);doc.text(ls,x,y);return ls.length*lh};
+  const h2=t=>{need(14);y+=4;font('bold',13);doc.text(T(t),M,y);y+=2;doc.setDrawColor(...RULE);doc.setLineWidth(.3);doc.line(M,y,M+W,y);y+=5};
+  const {mo,flow:f}=v;const mn=MR.monthName(mo.m);const Mn=mn[0].toUpperCase()+mn.slice(1);
+  // heading
+  font('normal',10,MUT);doc.text('Månadsrapport',M,y);y+=9;
+  font('bold',24);doc.text(T(`${Mn} ${mo.y}`),M,y);y+=7;
+  font('bold',11);doc.text(T(v.company+(v.live?'':' (påhittat exempel)')),M,y);y+=5;
+  font('normal',9,MUT);doc.text(T(`${S.period.name||'Räkenskapsår'}, ${mo.from} till ${mo.to}. Skapad ${todayIso()}.`),M,y);y+=6;
+  if(v.notes.length){y+=para(v.notes.join(' '),M,W,8.5,MUT,3.9)+2}
+  // the three figures
+  const figs=[['Pengar in',f.income,'#d88a1e'],['Pengar ut',f.costs,'#3c47a8'],f.result>=0?['Kvar',f.result,'#1f8a70']:['Underskott',-f.result,'#c2412d']];
+  const cw=W/3;need(18);
+  figs.forEach(([l,a,c],i)=>{const x=M+i*cw;doc.setFillColor(...rgb(c));doc.rect(x,y,1.6,13,'F');font('normal',9,MUT);doc.text(T(l),x+4,y+4);font('bold',16);doc.text(T(MR.kr(a)),x+4,y+11.5)});
+  y+=19;
+  // the flow as a picture, then its groups as a legend
+  if(f.total>.005){
+   const pic=await flowPng(f,900,380);const ih=W*380/900;need(ih+4);
+   doc.addImage(pic.url,'PNG',M,y,W,ih);
+   y+=ih+6;
+   const colW=(W-10)/2;
+   const side=(arr,x,title,base)=>{let yy=y;font('bold',10);doc.text(title,x,yy);yy+=5.5;
+    for(const n of arr){doc.setFillColor(...rgb(pic.col[n.key]));doc.rect(x,yy-2.8,3,3,'F');font('normal',9);let name=T(n.label);while(name.length>4&&doc.getTextWidth(name)>colW-37)name=name.slice(0,-2).trimEnd()+'…';doc.text(name,x+5,yy);font('bold',9);doc.text(T(MR.kr(n.v)),x+colW-11,yy,{align:'right'});
+     if(base&&n.kind!=='keep'&&n.kind!=='loss'){font('normal',8.5,MUT);doc.text(T(MR.pct(n.v/base)),x+colW,yy,{align:'right'})}
+     doc.setDrawColor(...RULE);doc.line(x,yy+1.8,x+colW,yy+1.8);yy+=6}
+    return yy};
+   need(8+6*Math.max(f.inc.length,f.out.length));
+   const a=side(f.inc,M,'Pengar in',f.income),b=side(f.out,M+colW+10,'Pengar ut',f.costs);y=Math.max(a,b)+2;
+  }
+  // state of things
+  h2('Läget');
+  const u=S.unpaid||{};const ci=u.invoices||[],si=u.supplier_invoices||[];
+  const st=[
+   ['Kassan',v.cash?MR.kr(v.cash.close):'-',v.cash?`på kassa- och bankkonton den ${+mo.to.slice(8)} ${mn}. ${Math.abs(v.cash.change)<.005?'Oförändrat under månaden.':`${v.cash.change>0?'Upp':'Ned'} ${MR.kr(Math.abs(v.cash.change))} under månaden.`}`:'Inga bokningar på konto 1900–1999.'],
+   ['Momsen',v.vat==null?'-':MR.kr(Math.abs(v.vat)),v.vat==null?'Inga momskonton i balansräkningen.':v.vat>0?'att betala enligt momskontona vid månadens slut.':v.vat<0?'att få tillbaka enligt momskontona vid månadens slut.':'Momskontona går jämnt upp.'],
+   ['Obetalt just nu',MR.kr(ci.reduce((t,x)=>t+x.remaining_amount,0)),`från ${ci.length} ${ci.length===1?'kundfaktura':'kundfakturor'}. ${si.length?`Att betala till leverantörer: ${MR.kr(si.reduce((t,x)=>t+x.remaining_amount,0))}.`:'Inga leverantörsfakturor att betala.'}`],
+  ];
+  need(30);let yy=y;
+  st.forEach(([l,big,sub],i)=>{const x=M+i*cw;font('bold',10);doc.text(T(l),x,yy);font('bold',15);doc.text(T(big),x,yy+7.5);font('normal',8.5,MUT);doc.text(doc.splitTextToSize(T(sub),cw-6),x,yy+12.5)});
+  y=yy+26;
+  const rows=[...ci.map(x=>({...x,w:'k'})),...si.map(x=>({...x,w:'l'}))].sort((a,b)=>a.due_date<b.due_date?-1:1).slice(0,10);
+  if(rows.length){
+   need(8+rows.length*5.5);font('bold',9,MUT);doc.text('Faktura',M,y);doc.text('Förfaller',M+W-62,y);doc.text('Belopp',M+W,y,{align:'right'});y+=2;doc.setDrawColor(...RULE);doc.line(M,y,M+W,y);y+=4.5;
+   for(const x of rows){need(6);const late=x.due_date&&x.due_date<S.today;font('normal',9.5);doc.text(T((x.w==='l'?'Till ':'Från ')+(x.name||'Okänd')+(x.number?`, nr ${x.number}`:'')),M,y);font(late?'bold':'normal',9.5,late?[194,65,45]:INK);doc.text(T((x.due_date||'-')+(late?' förfallen':'')),M+W-62,y);font('normal',9.5);doc.text(T((x.w==='l'?'-':'')+MR.kr(x.remaining_amount)),M+W,y,{align:'right'});y+=5.5}
+  }
+  // insights
+  if(v.tips.length){h2(`Värt att veta om ${mn}`);
+   for(const t of v.tips){const c=/--(\w+)/.exec(t.c||'');const hex={loss:'#c2412d',keep:'#1f8a70',out:'#3c47a8',in:'#d88a1e'}[c&&c[1]]||'#585e7d';font('normal',10.5);const ls=doc.splitTextToSize(T(t.t),W-6);need(ls.length*5+3);doc.setFillColor(...rgb(hex));doc.rect(M,y-3.6,1.2,ls.length*5,'F');doc.text(ls,M+5,y);y+=ls.length*5+3}}
+  // the year
+  const k=S.kpi&&S.kpi.months||[];const lo=lastOpen();
+  if(k.length){h2('Året');
+   const cx=[M,M+W-75,M+W-37,M+W];font('bold',9,MUT);doc.text('Månad',cx[0],y);doc.text('In',cx[1],y,{align:'right'});doc.text('Ut',cx[2],y,{align:'right'});doc.text('Resultat',cx[3],y,{align:'right'});y+=2;doc.line(M,y,M+W,y);y+=4.5;
+   S.months.forEach((m2,i)=>{if(i>lo)return;const x=k[i]||{income:0,expenses:0,net:0};need(6);const cur=i===S.idx;font(cur?'bold':'normal',9.5);
+    const nm=MR.monthName(m2.m);doc.text(T(nm[0].toUpperCase()+nm.slice(1)+' '+m2.y),cx[0],y);doc.text(T(MR.kr(x.income||0)),cx[1],y,{align:'right'});doc.text(T(MR.kr(x.expenses||0)),cx[2],y,{align:'right'});
+    const net=+x.net||0;doc.setTextColor(...(net<0?[194,65,45]:net>0?[31,138,112]:INK));doc.text(T(MR.kr(net)),cx[3],y,{align:'right'});y+=5.5});
+  }
+  // footer on every page
+  const n=doc.getNumberOfPages();
+  for(let i=1;i<=n;i++){doc.setPage(i);font('normal',7.5,MUT);doc.setDrawColor(...RULE);doc.line(M,PH-12,M+W,PH-12);doc.text(T(`Skapad med Månadsrapporten från bokföringen i Accounted${v.live?'':' (påhittat exempel)'}. Den bara läser och ändrar inget.`),M,PH-8);doc.text(`Sida ${i} av ${n}`,M+W,PH-8,{align:'right'})}
+  const name=fileSafe(`Månadsrapport ${mo.key} ${v.company}`)+'.pdf';
+  doc.save(name);
+  $('pdfMsg').textContent=`Sparad som ${name}`;
+ }catch(e){$('pdfMsg').textContent=errText(e)}
+ finally{btn.disabled=!S.view}
+}
+$('pdfBtn').addEventListener('click',savePdf);
 
 // ---------- connecting Accounted ----------
 let MODE='none',API_ST=null,checked=false,PAUSED=false;
