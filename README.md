@@ -91,7 +91,7 @@ Du kan också återkalla nyckeln i Accounted under Inställningar, API och MCP.
 
 ## Säkerhet och integritet
 
-- **Bara läsning:** koden innehåller inga anrop som skriver till Accounted. I Claude får sidan bara använda sju verktyg, och alla läser. Den lokala servern gör bara GET-anrop mot Accounteds API.
+- **Bara läsning:** koden innehåller inga anrop som skriver till Accounted. I Claude får sidan bara använda åtta verktyg, och alla läser. Den lokala servern gör bara GET-anrop mot Accounteds API.
 - **Nyckeln stannar hos dig:** API-nyckeln hålls bara i minnet i servern på din dator tills du stänger den. Den skickas bara till Accounted, aldrig till webbläsaren, och sidan sparar den aldrig på disk. Vill du slippa klistra in den kan du själv välja att spara den i Windows, se Kom igång.
 - **Koppla från när du vill:** knappen Koppla från högst upp gör att servern glömmer nyckeln direkt, och sidan går tillbaka till exemplet. I Claude byter Visa exemplet till det påhittade företaget, så att du kan visa sidan utan dina siffror. Själva kopplingen till Accounted tar du bort i Claudes inställningar.
 - **Bara lokalt:** servern lyssnar bara på `127.0.0.1:5174` och svarar bara på anrop från den egna sidan.
@@ -126,7 +126,7 @@ Ingen riktig bokföring och ingen riktig nyckel behövs.
 | Obetalt | Listorna över kundfakturor och leverantörsfakturor |
 | Verifikationer | Huvudboken för de konton som ingår i flödet |
 
-Verktygen i Claude: `accounted_list_fiscal_periods`, `accounted_get_kpi_report`, `accounted_get_income_statement`, `accounted_get_general_ledger`, `accounted_get_balance_sheet`, `accounted_list_invoices` och `accounted_list_supplier_invoices`.
+Verktygen i Claude: `accounted_list_fiscal_periods`, `accounted_get_kpi_report`, `accounted_get_income_statement`, `accounted_get_general_ledger`, `accounted_get_balance_sheet`, `accounted_list_invoices`, `accounted_list_supplier_invoices` och `accounted_get_agent_briefing`, som bara används för företagets namn.
 
 ## Skärmbilder
 

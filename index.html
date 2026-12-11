@@ -582,6 +582,8 @@ const MCP={
   const m=MR.mergeLedger(pages);m.has_more=!!pages[pages.length-1].has_more;m.data_status=pages[0].data_status;return m;
  },
  balance:(pid,asOf)=>call('accounted_get_balance_sheet',{period_id:pid,as_of_date:asOf}),
+ // Only the company's name is used from the briefing.
+ async company(){try{const b=await call('accounted_get_agent_briefing',{});return (b&&b.company&&b.company.name)||''}catch(e){return ''}},
  async unpaid(){
   const inv=[];const seen=new Set();
   const missing=[];
@@ -1082,7 +1084,7 @@ async function disconnectApi(){
 async function toggleMcp(){
  PAUSED=!PAUSED;closeSetup();setupView();
  if(PAUSED){$('connS').textContent='Sidan läser inte från Accounted just nu och visar ett påhittat exempel. Klicka på Visa min bokföring högst upp för att läsa igen.';await start(window.DEMO,window.DEMO.name)}
- else{$('connS').textContent='Kopplat till Accounted i Claude. Sidan läser din bokföring och ändrar inget.';await start(MCP,'Ditt företag').catch(e=>{$('connS').textContent=`Kunde inte läsa Accounted: ${errText(e)}`;return start(window.DEMO,window.DEMO.name)})}
+ else{$('connS').textContent='Kopplat till Accounted i Claude. Sidan läser din bokföring och ändrar inget.';await start(MCP,MCP.name||'Ditt företag').catch(e=>{$('connS').textContent=`Kunde inte läsa Accounted: ${errText(e)}`;return start(window.DEMO,window.DEMO.name)})}
 }
 $('keyOff').addEventListener('click',disconnectApi);
 $('offBtn').addEventListener('click',()=>{if(API_ST)disconnectApi();else if(MODE==='mcp')toggleMcp()});
@@ -1096,7 +1098,8 @@ $('offBtn').addEventListener('click',()=>{if(API_ST)disconnectApi();else if(MODE
   MODE='mcp';setupView();
   $('connS').textContent='Kopplat till Accounted i Claude. Sidan läser din bokföring och ändrar inget.';
   if(wantSetup)openSetup();
-  try{await start(MCP,'Ditt företag');return}
+  const nm=await MCP.company();MCP.name=nm;
+  try{await start(MCP,nm||'Ditt företag');return}
   catch(e){$('connS').textContent=`Kunde inte läsa Accounted: ${errText(e)} Visar exemplet i stället. Öppna Kopplingen högst upp för att se vad som saknas.`}
  }else if(local){
   try{const st=await apiCall('status');if(st&&st.connected){await connectedApi(st,{check:wantSetup});return}}catch(e){}
