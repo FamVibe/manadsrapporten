@@ -25,6 +25,7 @@ https://github.com/FamVibe/manadsrapporten/raw/main/docs/demo.mp4
 - **Ärliga siffror:** säger när siffrorna är preliminära, när banken inte har synkats på ett tag och när företaget använder kontantmetoden.
 - **Mobil och tangentbord:** fungerar på telefonen. Byt månad med piltangenterna och stäng verifikationerna med Esc. Rörelserna stängs av om du har valt minskade rörelser i datorns inställningar.
 - **Inbyggt exempelföretag:** visar ett påhittat företag tills du kopplar din egen bokföring.
+- **Kopplingsguide med kontroll:** knappen Koppla Accounted visar stegen för att skapa och klistra in en nyckel. Sedan provar sidan varje del av Accounted och bockar av det som fungerar, eller säger vilken behörighet som saknas.
 
 ## Kom igång
 
@@ -42,7 +43,19 @@ cd manadsrapporten
 npm start
 ```
 
-Sidan öppnas på `http://localhost:5174`. Skapa en API-nyckel i Accounted (Inställningar, API-nycklar) och klistra in den längst ner på sidan. Nyckeln behöver behörigheten `reports:read`. För delen om obetalda fakturor behövs också `invoices:read` och `suppliers:read`.
+Sidan öppnas på `http://localhost:5174`. Klicka på **Koppla Accounted** högst upp, så får du tre steg:
+
+1. **Skapa en API-nyckel i Accounted.** Gå till Inställningar, API och MCP. Under Utvecklare klickar du på Skapa nyckel. Ge den ett namn och välj snabbvalet **Bara läsa** under Behörigheter. Sidan använder `reports:read` (krävs), `invoices:read` och `suppliers:read`.
+2. **Klistra in nyckeln** och klicka på Koppla.
+3. **Kontrollen** provar varje del av Accounted som rapporten använder och bockar av dem en i taget: nyckeln, räkenskapsåret, månadsöversikten, resultaträkningen, kassan, momsen, kundfakturorna och leverantörsfakturorna. Saknas en behörighet står det vilken.
+
+https://github.com/FamVibe/manadsrapporten/raw/main/docs/koppla.mp4
+
+![Steg för att koppla Accounted](docs/koppla-1.png)
+
+![Kontrollen när allt fungerar](docs/koppla-2.png)
+
+I Claude visar samma knapp, Kopplingen, bara kontrollen, eftersom ingen nyckel behövs där.
 
 Du kan också ge nyckeln när du startar:
 
@@ -114,7 +127,7 @@ Verktygen i Claude: `accounted_list_fiscal_periods`, `accounted_get_kpi_report`,
 - `index.html` är hela sidan, med exempelföretaget inbyggt
 - `server.js` är den lokala servern som hämtar från Accounteds API med din nyckel
 - `test.js` innehåller testerna
-- `docs/` innehåller bilderna och videon
+- `docs/` innehåller bilderna och videorna. Allt i dem är påhittat, även företaget i kopplingsvideon.
 
 ## Licens
 

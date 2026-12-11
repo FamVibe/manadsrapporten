@@ -127,7 +127,7 @@ function fakeAccounted() {
     const send = (c, o) => res.writeHead(c, { 'Content-Type': 'application/json' }).end(JSON.stringify(o));
     if (req.headers.authorization !== `Bearer ${KEY}`) return send(401, { error: { code: 'UNAUTHORIZED', message: 'fel nyckel' } });
     const p = new URL(req.url, 'http://x').pathname.replace('/api/v1', '');
-    if (p === '/api-key') return send(200, { data: { mode: 'test', companies: [{ id: C, name: 'Testbolaget AB' }] } });
+    if (p === '/api-key') return send(200, { data: { mode: 'test', scopes: ['reports:read', 'invoices:read'], companies: [{ id: C, name: 'Testbolaget AB' }] } });
     if (p === `/companies/${C}/fiscal-periods`) return send(200, { data: { fiscal_periods: [{ id: P, name: 'År 2026', period_start: '2026-01-01', period_end: '2026-12-31', is_closed: false }] } });
     if (p === `/companies/${C}/reports/kpi`) return send(200, { data: { cashPosition: 10, vatLiability: 2, months: [{ year: 2026, month: 1, income: 100, expenses: 40 }] } });
     if (p === `/companies/${C}/reports/income-statement`) return send(200, { data: { revenue_sections: [sec('In', [['3001', 100]])], expense_sections: [], financial_sections: [] } });
@@ -167,6 +167,7 @@ test('servern: läser bara, håller nyckeln för sig själv och svarar bara loka
   assert.equal(ok.status, 200);
   assert.equal(ok.json.company_name, 'Testbolaget AB');
   assert.ok(!ok.text.includes(KEY), 'nyckeln får aldrig skickas tillbaka');
+  assert.deepEqual(ok.json.scopes, ['reports:read', 'invoices:read']);
 
   const per = await req(port, '/api/accounted/periods');
   assert.equal(per.json.periods[0].id, P);

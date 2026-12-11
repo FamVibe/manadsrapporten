@@ -38,7 +38,7 @@ button{font:inherit;color:inherit}
 .mnav{display:flex;align-items:center;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden}
 .mbtn{background:none;border:0;cursor:pointer;padding:7px 14px;font-size:18px;font-weight:650;line-height:1}
 .mbtn:disabled{opacity:.3;cursor:default}
-.mname{min-width:9.2ch;text-align:center;font-family:"Bricolage Grotesque";font-weight:650;font-size:18px;padding:7px 4px}
+.mname{min-width:9.2ch;text-align:center;font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:650;font-size:18px;padding:7px 4px}
 .btn{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--ink);background:var(--ink);color:#fff;border-radius:999px;padding:8px 16px;font-size:16px;font-weight:650;cursor:pointer;line-height:1}
 .btn.ghost{background:none;color:var(--ink)}
 .btn:disabled{opacity:.45;cursor:default}
@@ -75,7 +75,7 @@ button{font:inherit;color:inherit}
 .legend button{all:unset;display:flex;align-items:center;gap:10px;width:100%;cursor:pointer}
 .legend .sw{width:12px;height:12px;border-radius:3px;flex:none}
 .legend .nm{flex:1}
-.legend .v{font-family:"Bricolage Grotesque";font-weight:650;font-variant-numeric:tabular-nums}
+.legend .v{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:650;font-variant-numeric:tabular-nums}
 .legend .side{font-size:14px;color:var(--mut);padding:14px 0 2px;border:0}
 .hint{font-size:14px;color:var(--mut);margin:4px 0 0}
 
@@ -138,10 +138,48 @@ code{font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--band);
 .keyf input{flex:1 1 220px;font:15px ui-monospace,Menlo,Consolas,monospace;padding:9px 12px;border:1.5px solid var(--ink);border-radius:10px}
 .err{color:var(--loss);font-size:15px;min-height:1.4em;margin-top:6px}
 .status{font-size:15px;color:var(--mut);min-height:1.4em}
+.linkb{background:none;border:0;padding:0;margin-left:10px;font-size:15px;color:var(--out);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+/* connecting Accounted */
+.setup{background:var(--band);padding:26px 0 32px;margin-top:6px;border-top:3px solid var(--ink)}
+.setup-h{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+.setup h2{font-size:28px}
+#setupH:focus{outline:none}
+.setup .x{background:none;border:0;cursor:pointer;color:var(--mut);font-size:15px;text-decoration:underline}
+.setup-lead{max-width:72ch;margin:8px 0 0}
+.steps{list-style:none;counter-reset:st;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 40px}
+.steps>li{counter-increment:st;position:relative;padding-top:48px}
+.steps>li::before{content:counter(st);position:absolute;top:0;left:0;width:36px;height:36px;border-radius:50%;background:var(--ink);color:#fff;font:800 18px/36px "Bricolage Grotesque",sans-serif;text-align:center}
+.steps>li.done::before{background:var(--keep);content:"✓"}
+.steps.solo>li{padding-top:0}.steps.solo>li::before{display:none}
+.steps h3{font-size:19px;margin-bottom:8px}
+.steps p{font-size:15px}
+.scopes{margin:4px 0 10px;padding-left:18px;font-size:15px}
+.scopes li{margin:3px 0}
+.checks{list-style:none;margin:10px 0 14px;padding:0}
+.ck{display:grid;grid-template-columns:26px 1fr;column-gap:6px;padding:8px 0;border-top:1px solid var(--rule);font-size:15px}
+.ck .ic{grid-row:span 2;width:20px;height:20px;border-radius:50%;margin-top:1px;color:#fff;font:700 13px/20px "Atkinson Hyperlegible",sans-serif;text-align:center}
+.ck.wait .ic{border:2.5px solid var(--rule);border-top-color:var(--ink);animation:spin .8s linear infinite}
+.ck.ok .ic{background:var(--keep)}.ck.ok .ic::after{content:"✓"}
+.ck.warn .ic{background:var(--in)}.ck.warn .ic::after{content:"!"}
+.ck.fail .ic{background:var(--loss)}.ck.fail .ic::after{content:"×"}
+.ck.skip .ic{background:var(--rule)}
+.ck .nm{font-weight:700}
+.ck .dt{grid-column:2;color:var(--mut)}
+.ck.fail .dt{color:var(--loss)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.check-end{display:flex;gap:10px;flex-wrap:wrap}
+.verdict{font-weight:700;margin:4px 0 10px;font-size:16px}
+.verdict.good{color:var(--keep)}.verdict.bad{color:var(--loss)}
+.noserver{margin-top:18px;max-width:900px}
+.noserver .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 40px;margin-top:12px}
+.noserver h3{font-size:18px;margin-bottom:6px}
+pre{background:#fff;border:1px solid var(--rule);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:0 0 8px}
+pre code{background:none;padding:0;word-break:normal;white-space:pre}
 .foot{font-size:14px;color:var(--mut);border-top:1px solid var(--rule);padding-top:16px;margin-top:30px}
 
 @media (max-width:860px){
- .cols,.tips,.ways{grid-template-columns:1fr}
+ .cols,.tips,.ways,.steps,.noserver .two{grid-template-columns:1fr}
  .legend{display:block}
  .mo .ml{font-size:12px}
 }
@@ -155,15 +193,15 @@ code{font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--band);
  .mo .bars{height:64px}
  .strip{gap:1px}
 }
-@media (prefers-reduced-motion:reduce){#sk .dots{animation:none;display:none}}
-@media print{.ctrl,.conn,.hint,.drill .x{display:none}.state{background:none}}
+@media (prefers-reduced-motion:reduce){#sk .dots{animation:none;display:none}.ck.wait .ic{animation:none}}
+@media print{.ctrl,.conn,.hint,.drill .x,.setup,.linkb{display:none}.state{background:none}}
 </style>
 </head>
 <body>
 <header class="wrap mast">
  <div class="brand">
   <h1>Månadsrapporten</h1>
-  <span class="who"><span id="who">Exempelföretaget</span> <span id="src" class="src">Exempel</span></span>
+  <span class="who"><span id="who">Exempelföretaget</span> <span id="src" class="src">Exempel</span><button class="linkb" id="setupBtn" type="button" aria-controls="setup" aria-expanded="false">Koppla Accounted</button></span>
  </div>
  <div class="ctrl">
   <div class="mnav" role="group" aria-label="Välj månad">
@@ -176,6 +214,57 @@ code{font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--band);
 </header>
 
 <main>
+<section class="setup" id="setup" hidden aria-labelledby="setupH">
+ <div class="wrap">
+  <div class="setup-h"><h2 id="setupH" tabindex="-1">Koppla Accounted</h2><button class="x" id="setupX" type="button">Stäng</button></div>
+  <p class="setup-lead" id="setupLead"></p>
+  <ol class="steps" id="steps">
+   <li id="stKey">
+    <h3>Skapa en API-nyckel i Accounted</h3>
+    <p>Logga in i Accounted och gå till Inställningar, API och MCP. Under Utvecklare klickar du på Skapa nyckel. Ge den ett namn, till exempel Månadsrapporten, och välj snabbvalet Bara läsa under Behörigheter. Kopiera nyckeln.</p>
+    <p class="small mut">Sidan använder de här behörigheterna, som alla ingår i Bara läsa:</p>
+    <ul class="scopes">
+     <li><code>reports:read</code> för rapporterna. Den krävs.</li>
+     <li><code>invoices:read</code> för kundfakturorna</li>
+     <li><code>suppliers:read</code> för leverantörsfakturorna</li>
+    </ul>
+   </li>
+   <li id="stPaste">
+    <h3>Klistra in nyckeln här</h3>
+    <form class="keyf" id="keyForm" autocomplete="off">
+     <input id="keyIn" type="password" placeholder="gnubok_sk_..." aria-label="API-nyckel från Accounted" spellcheck="false">
+     <button class="btn" type="submit">Koppla</button>
+    </form>
+    <p class="err" id="keyErr" aria-live="polite"></p>
+    <p class="small mut" id="pasteNote">Nyckeln skickas till servern på din dator och hålls där i minnet tills du stänger den. Den sparas inte och visas aldrig igen på sidan.</p>
+    <button class="btn ghost" id="keyOff" type="button" hidden>Koppla från</button>
+   </li>
+   <li id="stCheck">
+    <h3>Kontrollen</h3>
+    <p class="small mut" id="checkLead">När nyckeln är inne provar sidan varje del av Accounted och visar resultatet här.</p>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <ul class="checks" id="checks"></ul>
+    <div class="check-end"><button class="btn" id="showRep" type="button" hidden>Visa min rapport</button><button class="btn ghost" id="reCheck" type="button" hidden>Kontrollera igen</button></div>
+   </li>
+  </ol>
+  <div class="noserver" id="noServer" hidden>
+   <div class="two">
+    <div>
+     <h3>På din dator</h3>
+     <pre><code>git clone https://github.com/FamVibe/manadsrapporten.git
+cd manadsrapporten
+npm start</code></pre>
+     <p class="small">Du behöver Node.js 18 eller senare. Sidan öppnas på localhost:5174. Klicka på Koppla Accounted där, så får du stegen för att lägga in nyckeln.</p>
+    </div>
+    <div>
+     <h3>I Claude</h3>
+     <p class="small">Koppla Accounted i Claude och öppna sidan som en artifact. Den använder din inloggning, så ingen nyckel behövs.</p>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
 <section class="wrap lead">
  <p class="sentence" id="sentence">Hämtar månaden…</p>
  <p class="note" id="note"></p>
@@ -235,12 +324,7 @@ code{font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--band);
   <div>
    <h3>På din dator</h3>
    <p class="small">Ladda ner koden, kör <code>npm start</code> och klistra in en API-nyckel från Accounted. Nyckeln stannar i servern på din dator.</p>
-   <form class="keyf" id="keyForm" hidden autocomplete="off">
-    <input id="keyIn" type="password" placeholder="gnubok_sk_..." aria-label="API-nyckel från Accounted" spellcheck="false">
-    <button class="btn" type="submit">Koppla</button>
-   </form>
-   <p class="err" id="keyErr" aria-live="polite"></p>
-   <button class="btn ghost" id="keyOff" type="button" hidden>Koppla från</button>
+   <button class="btn ghost" id="setupBtn2" type="button">Visa hur du kopplar</button>
   </div>
   <div>
    <h3>Bara läsning</h3>
@@ -641,7 +725,12 @@ function renderMonthNav(){
  $('prev').disabled=S.idx<=0;$('next').disabled=S.idx>=lastOpen();
  $('tipsM').textContent=mo?MR.monthName(mo.m):'månaden';
 }
-const lastOpen=()=>{let i=0;S.months.forEach((m,j)=>{if(m.from<=S.today)i=j});return i};
+const lastOpenOf=(months,today)=>{let i=0;months.forEach((m,j)=>{if(m.from<=today)i=j});return i};
+const lastOpen=()=>lastOpenOf(S.months,S.today);
+const periodList=pr=>(pr.periods||pr.fiscal_periods||[]).slice().sort((a,b)=>a.period_start<b.period_start?1:-1);
+const pickPeriod=(list,today)=>list.find(x=>x.period_start<=today&&today<=x.period_end)||list[0];
+// the month to open: last month if this one has just started, else this one
+const firstIdx=(months,today)=>{const lo=lastOpenOf(months,today);const cur=months[lo];return cur&&today<=cur.to&&+today.slice(8)<20&&lo>0?lo-1:lo};
 function renderStrip(){
  const k=S.kpi&&S.kpi.months||[];
  const max=Math.max(1,...k.map(x=>Math.max(+x.income||0,+x.expenses||0)));
@@ -770,14 +859,11 @@ async function start(src,label){
  const live=src.kind!=='demo';
  $('src').textContent=live?'Din bokföring':'Påhittat exempel';$('src').classList.toggle('live',live);
  $('sentence').textContent='Hämtar månaden…';
- const pr=await src.periods();
- const list=(pr.periods||pr.fiscal_periods||[]).slice().sort((a,b)=>a.period_start<b.period_start?1:-1);
+ const list=periodList(await src.periods());
  if(!list.length)throw Object.assign(new Error('Det finns inget räkenskapsår i Accounted än.'),{code:'NO_PERIOD'});
- const p=list.find(x=>x.period_start<=S.today&&S.today<=x.period_end)||list[0];
+ const p=pickPeriod(list,S.today);
  S.period=p;S.months=MR.monthsOf(p);
- // the month to open: last month if this one has just started, else this one
- const lo=lastOpen();const cur=S.months[lo];
- S.idx=cur&&S.today<=cur.to&&+S.today.slice(8)<20&&lo>0?lo-1:lo;
+ S.idx=firstIdx(S.months,S.today);
  try{S.kpi=await src.kpi(p.id)}catch(e){S.kpi=null}
  try{S.unpaid=await src.unpaid()}catch(e){S.unpaid=null}
  renderUnpaid(S.unpaid);
@@ -798,29 +884,97 @@ $('legend').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if
 $('drillX').addEventListener('click',closeDrill);
 let rw=0;addEventListener('resize',()=>{clearTimeout(rw);rw=setTimeout(()=>{if(S.shown){drawFlow(S.shown);if(S.drill)highlight(S.drill)}},120)});
 
-function connectedApi(st){
- API.name=st.company_name||'';
- $('keyForm').hidden=true;$('keyOff').hidden=false;$('keyErr').textContent='';
+// ---------- connecting Accounted ----------
+let MODE='none',API_ST=null,checked=false;
+const why=(e,scope)=>e&&(e.code==='INSUFFICIENT_SCOPE'||e.status===403)?`Nyckeln saknar behörigheten ${scope}.`:e&&e.status===401?'Accounted godkände inte nyckeln.':errText(e);
+function setupView(){
+ const btn=$('setupBtn');btn.textContent=MODE==='mcp'||API_ST?'Kopplingen':'Koppla Accounted';
+ $('noServer').hidden=MODE!=='none';$('steps').hidden=MODE==='none';
+ $('steps').classList.toggle('solo',MODE==='mcp');
+ $('stKey').hidden=$('stPaste').hidden=MODE==='mcp';
+ $('stKey').classList.toggle('done',!!API_ST);$('stPaste').classList.toggle('done',!!API_ST);
+ $('keyForm').hidden=!!API_ST;$('keyOff').hidden=!API_ST;
+ $('pasteNote').textContent=API_ST?`Kopplad till ${API_ST.company_name||'ditt företag'} med en ${API_ST.mode==='test'?'testnyckel':'skarp nyckel'}. Nyckeln finns bara i servern på din dator.`:'Nyckeln skickas till servern på din dator och hålls där i minnet tills du stänger den. Den sparas inte och visas aldrig igen på sidan.';
+ $('setupLead').textContent=MODE==='mcp'?'Sidan är kopplad till Accounted via Claude och använder din inloggning, så ingen nyckel behövs. Kontrollen visar vad sidan kan läsa.'
+  :MODE==='local'?'Tre steg. Sidan läser bara: den bokför inget och ändrar inget i Accounted.'
+  :'Den här kopian av sidan kan inte kopplas till Accounted. Accounted tar inte emot anrop direkt från en webbsida, och en API-nyckel ska aldrig ligga i webbläsaren. Kör sidan på din dator eller i Claude i stället.';
+}
+function openSetup(){
+ setupView();$('setup').hidden=false;$('setupBtn').setAttribute('aria-expanded','true');
+ $('setup').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});$('setupH').focus({preventScroll:true});
+ if(MODE==='mcp'&&!checked)runCheck(MCP,null);
+}
+function closeSetup(){$('setup').hidden=true;$('setupBtn').setAttribute('aria-expanded','false')}
+$('setupBtn').addEventListener('click',()=>$('setup').hidden?openSetup():closeSetup());
+$('setupBtn2').addEventListener('click',openSetup);
+$('setupX').addEventListener('click',closeSetup);
+$('showRep').addEventListener('click',()=>{closeSetup();scrollTo({top:0,behavior:reduce?'auto':'smooth'})});
+$('reCheck').addEventListener('click',()=>runCheck(MODE==='mcp'?MCP:API,API_ST));
+
+// Tries every part of Accounted the report uses, one by one, and shows what works.
+async function runCheck(src,st){
+ checked=true;
+ const ul=$('checks');ul.innerHTML='';$('showRep').hidden=$('reCheck').hidden=true;
+ $('verdict').className='verdict';$('verdict').textContent='Kontrollerar…';$('checkLead').hidden=true;
+ const add=name=>{const li=document.createElement('li');li.className='ck wait';li.innerHTML='<span class="ic" aria-hidden="true"></span><span class="nm"></span><span class="dt">Hämtar…</span>';li.querySelector('.nm').textContent=name;ul.appendChild(li);return li};
+ const set=(li,state,detail)=>{li.className='ck '+state;li.querySelector('.dt').textContent=detail};
+ let bad=0,warn=0;
+ const step=async(name,fn,scope)=>{const li=add(name);try{const r=await fn();if(r&&r.warn){warn++;set(li,'warn',r.warn)}else set(li,'ok',r)}catch(e){bad++;set(li,'fail',why(e,scope))}};
+ if(st)set(add('Nyckeln'),'ok',`Godkänd för ${st.company_name||'ditt företag'}, ${st.mode==='test'?'testnyckel':'skarp nyckel'}.${st.scopes&&st.scopes.length?' Behörigheter: '+st.scopes.join(', ')+'.':''}`);
+ else set(add('Kopplingen'),'ok','Accounted i Claude, med din inloggning.');
+ const today=src.today||todayIso();
+ let p=null,mo=null;
+ await step('Räkenskapsår',async()=>{const list=periodList(await src.periods());if(!list.length)throw new Error('Det finns inget räkenskapsår i Accounted än.');p=pickPeriod(list,today);const ms=MR.monthsOf(p);mo=ms[firstIdx(ms,today)];return `${p.name||'Räkenskapsåret'}, ${p.period_start} till ${p.period_end}.`},'reports:read');
+ if(p){
+  await step('Månadsöversikt',async()=>{const k=await src.kpi(p.id);return `${(k.months||[]).length} månader med intäkter och kostnader.`},'reports:read');
+  await step('Resultaträkning',async()=>{const f=MR.buildFlow(await src.income(p.id,mo.from,mo.to));return `${MR.monthName(mo.m)[0].toUpperCase()+MR.monthName(mo.m).slice(1)}: ${f.inc.length+f.out.length-1} grupper, resultat ${MR.kr(f.result)}.`},'reports:read');
+  await step('Kassa och bank',async()=>{const c=MR.cashOf(await src.ledger(p.id,mo.from,mo.to,'1900','1999'),mo.from,mo.to);return c?`Saldo ${MR.kr(c.close)} den ${+mo.to.slice(8)} ${MR.monthName(mo.m)}.`:{warn:'Inga bokningar på konto 1900–1999 den här månaden.'}},'reports:read');
+  await step('Moms',async()=>{const v=MR.vatOf(await src.balance(p.id,mo.to<today?mo.to:today));return v==null?'Inga momskonton i balansräkningen än.':`${MR.kr(Math.abs(v))} ${v>=0?'att betala':'att få tillbaka'}.`},'reports:read');
+ }else for(const n of ['Månadsöversikt','Resultaträkning','Kassa och bank','Moms'])set(add(n),'skip','Hoppas över utan räkenskapsår.');
+ let u=null;try{u=await src.unpaid()}catch(e){u={invoices:[],supplier_invoices:[],missing:['invoices','supplier_invoices']}}
+ const miss=u.missing||[];
+ const ci=add('Kundfakturor'),si=add('Leverantörsfakturor');
+ if(miss.includes('invoices')){warn++;set(ci,'warn','Kunde inte läsas. Ge nyckeln behörigheten invoices:read. Resten av rapporten fungerar ändå.')}else set(ci,'ok',`${(u.invoices||[]).length} obetalda.`);
+ if(miss.includes('supplier_invoices')){warn++;set(si,'warn','Kunde inte läsas. Ge nyckeln behörigheten suppliers:read. Resten av rapporten fungerar ändå.')}else set(si,'ok',`${(u.supplier_invoices||[]).length} att betala.`);
+ const v=$('verdict');
+ if(bad){v.className='verdict bad';v.textContent='Något fungerar inte än. Rätta det som är rött och kontrollera igen.'}
+ else if(warn){v.className='verdict good';v.textContent='Kopplingen fungerar. Det gula saknas i rapporten tills nyckeln har fått behörigheten.'}
+ else{v.className='verdict good';v.textContent='Allt fungerar. Rapporten visar din bokföring.'}
+ $('stCheck').classList.toggle('done',!bad);
+ $('showRep').hidden=!!bad;$('reCheck').hidden=false;
+}
+
+function connectedApi(st,{check=false}={}){
+ API.name=st.company_name||'';API_ST=st;
+ $('keyErr').textContent='';
  $('connS').textContent=st.mode==='test'?'Kopplat till Accounted med en testnyckel. Sidan läser bara.':'Kopplat till Accounted. Sidan läser din bokföring och ändrar inget.';
- return start(API,st.company_name||'Ditt företag').catch(e=>{$('connS').textContent=errText(e);return start(window.DEMO,window.DEMO.name)});
+ setupView();
+ const run=start(API,st.company_name||'Ditt företag').catch(e=>{$('connS').textContent=errText(e);return start(window.DEMO,window.DEMO.name)});
+ if(check)runCheck(API,st);
+ return run;
 }
 $('keyForm').addEventListener('submit',async e=>{
- e.preventDefault();const k=$('keyIn').value.trim();$('keyErr').textContent='Kopplar…';
- try{const st=await apiCall('key',{body:{key:k}});$('keyIn').value='';connectedApi(st)}
- catch(err){$('keyErr').textContent=err&&err.status===401?'Accounted godkände inte nyckeln.':errText(err)}
+ e.preventDefault();const k=$('keyIn').value.trim();
+ if(!k){$('keyErr').textContent='Klistra in nyckeln först.';return}
+ $('keyErr').textContent='Kopplar…';
+ try{const st=await apiCall('key',{body:{key:k}});$('keyIn').value='';connectedApi(st,{check:true})}
+ catch(err){$('keyErr').textContent=err&&err.status===401?'Accounted godkände inte nyckeln. Kontrollera att du kopierade hela nyckeln och att den inte är borttagen.':errText(err)}
 });
-$('keyOff').addEventListener('click',async()=>{try{await apiCall('logout',{body:{}})}catch(e){}$('keyOff').hidden=true;$('keyForm').hidden=false;$('connS').textContent='Du tittar på ett påhittat exempelföretag. Siffrorna är inte på riktigt.';start(window.DEMO,window.DEMO.name)});
+$('keyOff').addEventListener('click',async()=>{try{await apiCall('logout',{body:{}})}catch(e){}API_ST=null;checked=false;$('checks').innerHTML='';$('verdict').textContent='';$('checkLead').hidden=false;$('showRep').hidden=$('reCheck').hidden=true;$('stCheck').classList.remove('done');setupView();$('connS').textContent='Du tittar på ett påhittat exempelföretag. Siffrorna är inte på riktigt.';start(window.DEMO,window.DEMO.name)});
 
 (async()=>{
+ const wantSetup=/^#koppla/.test(location.hash);
+ const local=/^https?:$/.test(location.protocol)&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+ MODE=local?'local':'none';setupView();if(wantSetup&&MODE!=='mcp')openSetup();
  try{if(window.claude&&window.claude.use){mcp=await window.claude.use('mcp')}}catch(e){mcp=null}
  if(mcp){
+  MODE='mcp';setupView();
   $('connS').textContent='Kopplat till Accounted i Claude. Sidan läser din bokföring och ändrar inget.';
+  if(wantSetup)openSetup();
   try{await start(MCP,'Ditt företag');return}
-  catch(e){mcp=null;$('connS').textContent=`Kunde inte läsa Accounted: ${errText(e)} Visar exemplet i stället.`}
- }
- if(/^https?:$/.test(location.protocol)&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){
-  $('keyForm').hidden=false;
-  try{const st=await apiCall('status');if(st&&st.connected){await connectedApi(st);return}}catch(e){}
+  catch(e){$('connS').textContent=`Kunde inte läsa Accounted: ${errText(e)} Visar exemplet i stället. Öppna Kopplingen högst upp för att se vad som saknas.`}
+ }else if(local){
+  try{const st=await apiCall('status');if(st&&st.connected){await connectedApi(st,{check:wantSetup});return}}catch(e){}
  }
  start(window.DEMO,window.DEMO.name).catch(e=>{$('sentence').textContent=errText(e)});
 })();

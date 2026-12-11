@@ -59,7 +59,7 @@ async function status() {
       if (hit) companyName = hit.name || '';
     } catch { /* companies:read saknas, namnet är valfritt */ }
   }
-  return { connected: true, mode: g.mode, company_name: companyName, companies: list.length };
+  return { connected: true, mode: g.mode, company_name: companyName, companies: list.length, scopes: Array.isArray(g.scopes) ? g.scopes.filter((x) => typeof x === 'string') : [] };
 }
 const cid = async () => { if (!company) await status(); if (!company) throw Object.assign(new Error('Nyckeln når inget företag.'), { status: 400, code: 'NO_COMPANY' }); return company; };
 const report = async (name, query) => {
