@@ -1,0 +1,13 @@
+{
+  "name": "manadsrapporten",
+  "version": "1.0.0",
+  "description": "Månadsrapport med pengaflöde för företag som bokför i Accounted",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js"
+  }
+}

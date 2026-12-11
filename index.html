@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Månadsrapporten</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,650;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* SUBJECT a small-business owner's month: where the money came from and where it went
+   IDEA money as water: income runs in from the left, splits into costs on the right, what is left pools in green
+   COLOUR white page, ink #1c2140, income saffron #d88a1e, costs indigo #3c47a8 and its tints, kept #1f8a70, loss #c2412d, band #f2f3f8
+   TYPE Bricolage Grotesque for the sentence and the figures, Atkinson Hyperlegible for reading
+   LAYOUT masthead with the month control; one sentence; the flow full width; the year as a strip; then the state of things */
+:root{color-scheme:light;--paper:#fff;--ink:#1c2140;--mut:#585e7d;--rule:#dfe1ea;--band:#f2f3f8;--in:#d88a1e;--inT:#9a5c06;--inS:#f6e2c2;--out:#3c47a8;--outS:#dcdff5;--keep:#1f8a70;--keepS:#cfeae2;--loss:#c2412d;--lossS:#f6d5cf;--focus:#3c47a8}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+h1,h2,h3,.fig,.sentence,.mbtn,.btn{font-family:"Bricolage Grotesque",system-ui,sans-serif}
+h1,h2,h3{margin:0;line-height:1.05;font-weight:800;letter-spacing:-.015em}
+p{margin:0 0 10px}
+a{color:var(--out)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+.mut{color:var(--mut)}.small{font-size:15px}
+[hidden]{display:none!important}
+
+/* masthead */
+.mast{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 28px;padding-top:22px;padding-bottom:10px}
+.brand{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.brand h1{font-size:26px;font-variation-settings:"opsz" 40}
+
+.who{color:var(--mut);font-size:15px}
+.src{display:inline-block;font-size:13px;line-height:1;padding:6px 9px 5px;border-radius:999px;background:var(--band);color:var(--mut);margin-left:4px;vertical-align:2px}
+.src.live{background:var(--keepS);color:#145c4b}
+.ctrl{display:flex;align-items:center;gap:10px}
+.mnav{display:flex;align-items:center;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden}
+.mbtn{background:none;border:0;cursor:pointer;padding:7px 14px;font-size:18px;font-weight:650;line-height:1}
+.mbtn:disabled{opacity:.3;cursor:default}
+.mname{min-width:9.2ch;text-align:center;font-family:"Bricolage Grotesque";font-weight:650;font-size:18px;padding:7px 4px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--ink);background:var(--ink);color:#fff;border-radius:999px;padding:8px 16px;font-size:16px;font-weight:650;cursor:pointer;line-height:1}
+.btn.ghost{background:none;color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn svg{width:12px;height:12px}
+
+/* the sentence */
+.lead{padding-top:26px;padding-bottom:6px}
+.sentence{font-size:clamp(30px,4.3vw,56px);line-height:1.08;font-weight:650;letter-spacing:-.02em;max-width:22ch;font-variation-settings:"opsz" 96;margin:0}
+.sentence .n{white-space:nowrap;font-weight:800;font-variant-numeric:tabular-nums}
+.sentence .n.in{box-shadow:inset 0 -.2em 0 var(--inS)}
+.sentence .n.out{box-shadow:inset 0 -.2em 0 var(--outS)}
+.sentence .n.keep{box-shadow:inset 0 -.2em 0 var(--keepS)}
+.sentence .n.loss{box-shadow:inset 0 -.2em 0 var(--lossS)}
+.note{margin-top:14px;font-size:15px;color:var(--mut);max-width:70ch}
+.note b{color:var(--ink);font-weight:700}
+
+/* the flow */
+.flow{position:relative;margin-top:18px}
+#sk{display:block;width:100%;height:auto;overflow:visible}
+#sk .rib{transition:opacity .2s}
+#sk.dim .rib:not(.on){opacity:.18}
+#sk.dim .node:not(.on){opacity:.35}
+#sk .node{cursor:pointer}
+#sk .node:focus{outline:none}
+#sk .node:focus-visible rect{stroke:var(--focus);stroke-width:3}
+#sk .lbl{font:15px "Atkinson Hyperlegible",sans-serif;fill:var(--ink)}
+#sk .amt{font:650 16px "Bricolage Grotesque",sans-serif;fill:var(--ink);font-variant-numeric:tabular-nums}
+#sk .pct{font:14px "Atkinson Hyperlegible",sans-serif;fill:var(--mut)}
+#sk .dots{fill:none;stroke-linecap:round;animation:run var(--d,1s) linear infinite;pointer-events:none}
+@keyframes run{to{stroke-dashoffset:calc(var(--g,20px) * -1)}}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--mut);padding:20px}
+.legend{display:none;margin:6px 0 0;padding:0;list-style:none}
+.legend li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.legend button{all:unset;display:flex;align-items:center;gap:10px;width:100%;cursor:pointer}
+.legend .sw{width:12px;height:12px;border-radius:3px;flex:none}
+.legend .nm{flex:1}
+.legend .v{font-family:"Bricolage Grotesque";font-weight:650;font-variant-numeric:tabular-nums}
+.legend .side{font-size:14px;color:var(--mut);padding:14px 0 2px;border:0}
+.hint{font-size:14px;color:var(--mut);margin:4px 0 0}
+
+/* drill-down */
+.drill{margin:18px 0 0;border-top:3px solid var(--ink);padding-top:14px}
+.drill-h{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+.drill h2{font-size:24px}
+.drill .x{background:none;border:0;cursor:pointer;color:var(--mut);font-size:15px;text-decoration:underline}
+table{border-collapse:collapse;width:100%;margin-top:10px;font-size:15px}
+th{text-align:left;font-weight:700;color:var(--mut);font-size:14px;padding:6px 10px 6px 0;border-bottom:1px solid var(--rule)}
+td{padding:8px 10px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+td.r,th.r{text-align:right;padding-right:0;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.ver{white-space:nowrap;color:var(--mut)}
+.scroll{overflow-x:auto}
+
+/* the year */
+.year{margin-top:30px}
+.year-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.year h2{font-size:20px}
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin-top:10px}
+.mo{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;border-radius:8px;padding:6px 0 4px}
+.mo:hover{background:var(--band)}
+.mo:focus-visible{outline:3px solid var(--focus)}
+.mo.sel{background:var(--band);box-shadow:inset 0 -3px 0 var(--ink)}
+.mo[disabled]{cursor:default;opacity:.35}
+.mo .bars{position:relative;width:100%;height:84px}
+.mo .bi,.mo .bo{position:absolute;left:50%;width:min(16px,40%);border-radius:3px 3px 0 0}
+.mo .bi{bottom:50%;transform:translateX(-105%);background:var(--in)}
+.mo .bo{bottom:50%;transform:translateX(5%);background:var(--out)}
+.mo .ax{position:absolute;left:8%;right:8%;bottom:50%;border-top:1px solid var(--rule)}
+.mo .dot{position:absolute;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%}
+.mo .ml{font-size:13px;color:var(--mut);margin-top:3px}
+.mo.sel .ml{color:var(--ink);font-weight:700}
+.key{display:flex;gap:16px;font-size:14px;color:var(--mut);flex-wrap:wrap}
+.key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+
+/* the state of things */
+.state{background:var(--band);margin-top:40px;padding:34px 0 38px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 44px}
+.col h2{font-size:20px;margin-bottom:10px}
+.fig{font-size:clamp(30px,3.4vw,40px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.sub{font-size:15px;color:var(--mut);margin-top:8px}
+.up{color:var(--keep)}.down{color:var(--loss)}
+#spark{display:block;width:100%;height:56px;margin-top:12px}
+.owe{list-style:none;margin:12px 0 0;padding:0;font-size:15px}
+.owe li{display:flex;gap:10px;justify-content:space-between;padding:6px 0;border-top:1px solid var(--rule)}
+.owe .late{color:var(--loss);font-weight:700}
+.owe .v{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tips{margin-top:34px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 44px}
+.tip{border-left:4px solid var(--c,var(--ink));padding:2px 0 2px 14px;font-size:17px}
+.tips-h{font-size:20px;margin-top:38px}
+
+/* connect */
+.conn{padding-top:40px;padding-bottom:60px}
+.conn h2{font-size:24px;margin-bottom:12px}
+.ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 44px;margin-top:8px}
+.ways h3{font-size:18px;margin-bottom:6px}
+code{font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--band);padding:2px 5px;border-radius:4px;word-break:break-all}
+.keyf{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.keyf input{flex:1 1 220px;font:15px ui-monospace,Menlo,Consolas,monospace;padding:9px 12px;border:1.5px solid var(--ink);border-radius:10px}
+.err{color:var(--loss);font-size:15px;min-height:1.4em;margin-top:6px}
+.status{font-size:15px;color:var(--mut);min-height:1.4em}
+.foot{font-size:14px;color:var(--mut);border-top:1px solid var(--rule);padding-top:16px;margin-top:30px}
+
+@media (max-width:860px){
+ .cols,.tips,.ways{grid-template-columns:1fr}
+ .legend{display:block}
+ .mo .ml{font-size:12px}
+}
+@media (max-width:560px){
+ body{font-size:16px}
+ .mast{padding-top:16px}
+ .ctrl{width:100%;justify-content:space-between}
+ .mname{min-width:0;white-space:nowrap;font-size:16px}
+ .mbtn{padding:7px 11px}
+ .btn{white-space:nowrap;font-size:15px;padding:8px 13px}
+ .mo .bars{height:64px}
+ .strip{gap:1px}
+}
+@media (prefers-reduced-motion:reduce){#sk .dots{animation:none;display:none}}
+@media print{.ctrl,.conn,.hint,.drill .x{display:none}.state{background:none}}
+</style>
+</head>
+<body>
+<header class="wrap mast">
+ <div class="brand">
+  <h1>Månadsrapporten</h1>
+  <span class="who"><span id="who">Exempelföretaget</span> <span id="src" class="src">Exempel</span></span>
+ </div>
+ <div class="ctrl">
+  <div class="mnav" role="group" aria-label="Välj månad">
+   <button class="mbtn" id="prev" aria-label="Föregående månad">‹</button>
+   <span class="mname" id="mname" aria-live="polite">–</span>
+   <button class="mbtn" id="next" aria-label="Nästa månad">›</button>
+  </div>
+  <button class="btn" id="play" type="button"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg><span>Spela upp året</span></button>
+ </div>
+</header>
+
+<main>
+<section class="wrap lead">
+ <p class="sentence" id="sentence">Hämtar månaden…</p>
+ <p class="note" id="note"></p>
+</section>
+
+<section class="wrap flow" aria-label="Pengaflödet">
+ <svg id="sk" role="img" aria-labelledby="skTitle"><title id="skTitle">Pengaflödet för månaden</title></svg>
+ <div class="empty" id="empty" hidden></div>
+ <ul class="legend" id="legend"></ul>
+ <p class="hint" id="hint">Klicka på ett flöde för att se verifikationerna bakom det.</p>
+ <div class="drill" id="drill" hidden>
+  <div class="drill-h"><h2 id="drillH"></h2><button class="x" id="drillX" type="button">Stäng</button></div>
+  <p class="status" id="drillS"></p>
+  <div class="scroll"><table id="drillT" hidden><thead><tr><th>Datum</th><th>Ver.</th><th>Konto</th><th>Text</th><th class="r">Belopp</th></tr></thead><tbody></tbody></table></div>
+ </div>
+</section>
+
+<section class="wrap year" aria-label="Året">
+ <div class="year-h"><h2 id="yearH">Året</h2><div class="key"><span style="--c:var(--in)">In</span><span style="--c:var(--out)">Ut</span><span style="--c:var(--keep)">Resultat</span></div></div>
+ <div class="strip" id="strip"></div>
+</section>
+
+<section class="state" aria-label="Läget">
+ <div class="wrap">
+  <div class="cols">
+   <div class="col">
+    <h2>Kassan</h2>
+    <div class="fig" id="cash">–</div>
+    <div class="sub" id="cashSub"></div>
+    <svg id="spark" aria-hidden="true"></svg>
+   </div>
+   <div class="col">
+    <h2>Momsen</h2>
+    <div class="fig" id="vat">–</div>
+    <div class="sub" id="vatSub"></div>
+   </div>
+   <div class="col">
+    <h2>Obetalt just nu</h2>
+    <div class="fig" id="owed">–</div>
+    <div class="sub" id="owedSub"></div>
+    <ul class="owe" id="oweList"></ul>
+   </div>
+  </div>
+  <h2 class="tips-h">Värt att veta om <span id="tipsM">månaden</span></h2>
+  <div class="tips" id="tips"></div>
+ </div>
+</section>
+
+<section class="wrap conn" id="conn">
+ <h2>Se din egen bokföring</h2>
+ <p class="status" id="connS">Du tittar på ett påhittat exempelföretag. Siffrorna är inte på riktigt.</p>
+ <div class="ways">
+  <div>
+   <h3>I Claude</h3>
+   <p class="small">Koppla Accounted i Claude och öppna den här sidan där. Den läser din bokföring med kopplingen och visar ditt företag direkt.</p>
+  </div>
+  <div>
+   <h3>På din dator</h3>
+   <p class="small">Ladda ner koden, kör <code>npm start</code> och klistra in en API-nyckel från Accounted. Nyckeln stannar i servern på din dator.</p>
+   <form class="keyf" id="keyForm" hidden autocomplete="off">
+    <input id="keyIn" type="password" placeholder="gnubok_sk_..." aria-label="API-nyckel från Accounted" spellcheck="false">
+    <button class="btn" type="submit">Koppla</button>
+   </form>
+   <p class="err" id="keyErr" aria-live="polite"></p>
+   <button class="btn ghost" id="keyOff" type="button" hidden>Koppla från</button>
+  </div>
+  <div>
+   <h3>Bara läsning</h3>
+   <p class="small">Sidan hämtar rapporter och listor. Den bokför inget, ändrar inget och skickar inget vidare.</p>
+  </div>
+ </div>
+ <p class="foot">Rapporten bygger på resultaträkningen per månad, huvudboken för kassa- och bankkonton, balansräkningen för momsen och listorna över kund- och leverantörsfakturor i Accounted. Grupperna är de som Accounted själv använder i resultaträkningen, så sidan fungerar för både aktiebolag och enskild firma i alla branscher.</p>
+</section>
+</main>
+
+<script id="core">
+// Pure helpers. Exposed as window.MR so they can be tested without a browser.
+(function(){
+const MR={};
+const nf0=new Intl.NumberFormat('sv-SE',{maximumFractionDigits:0});
+const nf2=new Intl.NumberFormat('sv-SE',{minimumFractionDigits:2,maximumFractionDigits:2});
+MR.r2=v=>Math.round((Number(v)||0)*100)/100;
+// Whole kronor from 1 000 kr; öre below that, so a small company's months still read right.
+MR.kr=(v,o={})=>{v=Number(v)||0;const a=Math.abs(v);const s=a>=1000||o.whole||Math.abs(a-Math.round(a))<.005?nf0.format(Math.round(a)):nf2.format(a);return (v<0&&!o.abs?'−':'')+s+' kr'};
+MR.pct=v=>Math.round(v*100)+' %';
+const MN=['januari','februari','mars','april','maj','juni','juli','augusti','september','oktober','november','december'];
+MR.monthName=m=>MN[m-1];
+MR.iso=(y,m,d)=>`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+MR.lastDay=(y,m)=>new Date(Date.UTC(y,m,0)).getUTCDate();
+// Calendar months inside a fiscal period, cut at its first and last day.
+MR.monthsOf=p=>{
+ const out=[];const s=p.period_start,e=p.period_end;
+ let y=+s.slice(0,4),m=+s.slice(5,7);
+ while(MR.iso(y,m,1)<=e){
+  const a=MR.iso(y,m,1),b=MR.iso(y,m,MR.lastDay(y,m));
+  out.push({y,m,from:a<s?s:a,to:b>e?e:b,key:MR.iso(y,m,1).slice(0,7)});
+  m++;if(m>12){m=1;y++}
+ }
+ return out;
+};
+// Turns a resultaträkning into the two sides of the flow. Uses Accounted's own section titles,
+// so it works for any company. A section that nets below zero changes side.
+MR.buildFlow=(is,opt={})=>{
+ const inc=[],out=[];
+ const push=(side,s,v,kind)=>side.push({key:kind[0]+':'+s.title,label:s.title,v:MR.r2(v),rows:(s.rows||[]).filter(r=>Math.abs(r.amount)>.004).map(r=>({account_number:String(r.account_number),account_name:r.account_name,amount:r.amount})),kind});
+ for(const s of is.revenue_sections||[]){const v=+s.subtotal||0;if(v>.004)push(inc,s,v,'income');else if(v<-.004)push(out,s,-v,'cost')}
+ for(const s of is.expense_sections||[]){const v=+s.subtotal||0;if(v>.004)push(out,s,v,'cost');else if(v<-.004)push(inc,s,-v,'income')}
+ for(const s of is.financial_sections||[]){const v=+s.subtotal||0;if(v>.004)push(inc,s,v,'income');else if(v<-.004)push(out,s,-v,'cost')}
+ const fold=(arr,n,label,kind)=>{
+  arr.sort((a,b)=>b.v-a.v);
+  if(arr.length<=n)return arr;
+  const keep=arr.slice(0,n-1),rest=arr.slice(n-1);
+  keep.push({key:kind[0]+':__rest',label,v:MR.r2(rest.reduce((t,x)=>t+x.v,0)),rows:rest.flatMap(x=>x.rows),kind,parts:rest.map(x=>x.label)});
+  return keep;
+ };
+ const I=fold(inc,opt.maxIn||5,'Övriga intäkter','income');
+ const O=fold(out,opt.maxOut||7,'Övriga kostnader','cost');
+ const tin=MR.r2(I.reduce((t,x)=>t+x.v,0)),tout=MR.r2(O.reduce((t,x)=>t+x.v,0));
+ const res=MR.r2(tin-tout);
+ if(res>.004)O.push({key:'k:result',label:'Kvar',v:res,rows:[],kind:'keep'});
+ else if(res<-.004)I.push({key:'l:deficit',label:'Underskott',v:-res,rows:[],kind:'loss'});
+ return {inc:I,out:O,income:tin,costs:tout,result:res,total:Math.max(tin,tout)};
+};
+// Moms per the balance sheet: 26xx owed minus a 1650 momsfordran. Positive means to pay.
+MR.vatOf=bs=>{
+ let v=0,seen=false;
+ for(const s of bs.equity_liability_sections||[])for(const r of s.rows||[])if(/^26/.test(r.account_number)){v+=+r.amount||0;seen=true}
+ for(const s of bs.asset_sections||[])for(const r of s.rows||[])if(/^1650/.test(r.account_number)){v-=+r.amount||0;seen=true}
+ return seen?MR.r2(v):null;
+};
+// Cash and bank from a general ledger on 19xx: opening, closing and a running balance per day.
+MR.cashOf=(gl,from,to)=>{
+ const acc=(gl.accounts||[]).filter(a=>/^19/.test(a.account_number));
+ if(!acc.length)return null;
+ const open=MR.r2(acc.reduce((t,a)=>t+(+a.opening_balance||0),0));
+ const close=MR.r2(acc.reduce((t,a)=>t+(+a.closing_balance||0),0));
+ const lines=acc.flatMap(a=>(a.lines||[]).map(l=>({date:l.date,d:(+l.debit||0)-(+l.credit||0)}))).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+ const pts=[[from,open]];let bal=open;
+ for(const l of lines){bal=MR.r2(bal+l.d);if(pts.length&&pts[pts.length-1][0]===l.date)pts[pts.length-1][1]=bal;else pts.push([l.date,bal])}
+ pts.push([to,close]);
+ return {open,close,change:MR.r2(close-open),pts};
+};
+// Merges paged general-ledger answers (an account can continue on the next page).
+MR.mergeLedger=pages=>{
+ const map=new Map();
+ for(const p of pages)for(const a of p.accounts||[]){
+  const k=String(a.account_number);
+  if(!map.has(k))map.set(k,{...a,lines:[...(a.lines||[])]});
+  else{const m=map.get(k);m.lines.push(...(a.lines||[]));if(a.closing_balance!=null)m.closing_balance=a.closing_balance}
+ }
+ return {accounts:[...map.values()]};
+};
+MR.wrap=(t,n)=>{if(t.length<=n)return [t];const w=t.split(' ');const a=[''];for(const x of w){if((a[a.length-1]+' '+x).trim().length>n&&a[a.length-1])a.push(x);else a[a.length-1]=(a[a.length-1]+' '+x).trim()}if(a.length>2){a.length=2;a[1]=a[1].slice(0,n-1)+'…'}return a};
+MR.short=d=>d?`${+d.slice(8,10)} ${MN[+d.slice(5,7)-1].slice(0,3)}`:'–';
+MR.daysLate=(due,today)=>Math.floor((Date.parse(today)-Date.parse(due))/864e5);
+// Three plain sentences about the month, most useful first.
+MR.insights=(c)=>{
+ const out=[];const mn=MR.monthName(c.m);const pm=c.prevM?MR.monthName(c.prevM):'';
+ const late=(c.unpaid&&c.unpaid.invoices||[]).filter(x=>x.due_date<c.today);
+ if(late.length){const s=late.reduce((t,x)=>t+x.remaining_amount,0);const old=late.reduce((a,x)=>a.due_date<x.due_date?a:x);
+  out.push({c:'var(--loss)',t:`${late.length===1?'En kundfaktura':late.length+' kundfakturor'} har passerat förfallodagen, ${MR.kr(s)} sammanlagt. ${late.length===1?'Den':'Den äldsta'} förföll för ${MR.daysLate(old.due_date,c.today)} dagar sedan.`})}
+ const soon=(c.unpaid&&c.unpaid.supplier_invoices||[]).filter(x=>x.due_date&&MR.daysLate(x.due_date,c.today)>=-7);
+ if(soon.length){const s=soon.reduce((t,x)=>t+x.remaining_amount,0);out.push({c:'var(--out)',t:`${soon.length===1?'En leverantörsfaktura':soon.length+' leverantörsfakturor'} ska betalas inom en vecka eller har redan förfallit: ${MR.kr(s)}.`})}
+ const f=c.flow;
+ if(f&&f.income<.005&&f.costs<.005)out.push({c:'var(--mut)',t:`Inget är bokfört i resultaträkningen för ${mn} än.`});
+ else if(f&&f.income<.005)out.push({c:'var(--in)',t:`Inga intäkter är bokförda i ${mn}. Kostnaderna blev ${MR.kr(f.costs)}.`});
+ if(f&&c.prev&&(c.prev.income>0||c.prev.expenses>0)){
+  const d=MR.r2(f.result-c.prev.net);
+  if(Math.abs(d)>=.01)out.push({c:d>0?'var(--keep)':'var(--loss)',t:`Resultatet blev ${MR.kr(f.result)}, ${MR.kr(Math.abs(d))} ${d>0?'bättre':'sämre'} än i ${pm}.`});
+ }
+ const costs=f?f.out.filter(x=>x.kind==='cost'):[];
+ if(costs.length>1&&f.costs>0){const b=costs[0];const sh=b.v/f.costs;if(sh>=.25)out.push({c:'var(--out)',t:`${b.label} var den största kostnaden: ${MR.pct(sh)} av allt som gick ut i ${mn}.`})}
+ if(c.runway!=null)out.push({c:'var(--loss)',t:c.runway<1?`I samma takt som de senaste tre månaderna räcker kassan mindre än en månad.`:`I samma takt som de senaste tre månaderna räcker kassan i ungefär ${Math.round(c.runway)} månader.`});
+ if(f&&c.prev&&c.prev.income>0&&f.income>0){const ch=(f.income-c.prev.income)/c.prev.income;if(Math.abs(ch)>=.1)out.push({c:'var(--in)',t:`Intäkterna ${ch>0?'ökade':'minskade'} med ${MR.pct(Math.abs(ch))} jämfört med ${pm}.`})}
+ if(c.vat!=null&&Math.abs(c.vat)>=1)out.push({c:'var(--mut)',t:c.vat>0?`${MR.kr(c.vat)} i moms är bokförd men inte betald. Den pengen är inte din att använda.`:`Du har ${MR.kr(-c.vat)} i moms att få tillbaka enligt bokföringen.`});
+ return out.slice(0,3);
+};
+// Swedish versions of the caveats Accounted sends with every report.
+MR.notes=ds=>{
+ if(!ds)return [];const o=[];
+ if(ds.preliminary)o.push('Preliminärt: räkenskapsåret är öppet och siffrorna kan ändras.');
+ if(ds.bank&&ds.bank.stale&&ds.bank.last_sync_at)o.push(`Banken synkades senast ${new Date(ds.bank.last_sync_at).toLocaleDateString('sv-SE',{day:'numeric',month:'long'})}, så senare bankhändelser saknas.`);
+ if(ds.unbooked_transactions>0)o.push(`${ds.unbooked_transactions} bankhändelser väntar på att bokföras.`);
+ if(ds.accounting_method==='cash')o.push('Kontantmetoden: en faktura syns i resultatet först när den är betald.');
+ return o;
+};
+window.MR=MR;
+})();
+</script>
+
+<script id="demo">
+// A made-up company for the example. Nothing here is real.
+(function(){
+const MR=window.MR;
+let seed=20261211;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296};
+const pick=a=>a[Math.floor(rnd()*a.length)];
+const P={id:'00000000-0000-4000-8000-000000002026',name:'Räkenskapsår 2026',period_start:'2026-01-01',period_end:'2026-12-31',status:'active'};
+const season=[.82,.9,1.02,1.05,1.1,1.0,.48,.86,1.12,1.16,1.2,1.32];
+const ACC={
+ '3041':['Försäljning tjänster 25 %','Försäljning tjänster'],'3051':['Försäljning varor 25 %','Försäljning varor'],'3990':['Övriga ersättningar och intäkter','Övriga rörelseintäkter'],
+ '4010':['Inköp material och varor','Inköp av varor och material'],'5010':['Lokalhyra','Lokalkostnader'],'5060':['Städning och renhållning','Lokalkostnader'],
+ '5420':['Programvaror','Förbrukningsinventarier och förbrukningsmaterial'],'5460':['Förbrukningsmaterial','Förbrukningsinventarier och förbrukningsmaterial'],
+ '5800':['Resekostnader','Resekostnader'],'5910':['Annonsering','Reklam och PR'],'6530':['Redovisningstjänster','Övriga externa tjänster'],'6570':['Bankavgifter','Övriga externa tjänster'],
+ '7210':['Löner till tjänstemän','Löner till tjänstemän'],'7510':['Arbetsgivaravgifter 31,42 %','Lagstadgade sociala avgifter'],'7410':['Pensionsförsäkringspremier','Pensionskostnader'],
+ '8410':['Räntekostnader för långfristiga skulder','Räntekostnader'],
+};
+const CUST=['Kustlinjen Rederi AB','Bryggeriet Ankaret','Ekvik Bygg AB','Solgläntan förskola','Tångvallens camping','Mossbergs fastigheter','Saltö cykel'];
+const tx={};
+const add=(acc,day,text,amt)=>{(tx[acc]=tx[acc]||[]).push({day,text,amt:MR.r2(amt)})};
+const months=MR.monthsOf(P);
+let ver=0;
+const book=[];// [date, ver, account, text, amount(sign: + increases the P&L line)]
+for(const mo of months){
+ const {y,m}=mo;const k=season[m-1];const last=mo.m===12?11:MR.lastDay(y,m);
+ const day=d=>MR.iso(y,m,Math.min(d,last));
+ const e=(acc,d,text,amt)=>{if(MR.iso(y,m,d)>'2026-12-11')return;ver++;book.push([day(d),ver,acc,text,MR.r2(amt)])};
+ const nInv=Math.max(2,Math.round(4.6*k+rnd()*1.5));
+ for(let i=0;i<nInv;i++)e('3041',3+Math.floor(rnd()*25),`Kundfaktura ${1000+ver} ${pick(CUST)}`,Math.round((11000+rnd()*12000)/100)*100);
+ for(let i=0;i<3;i++)e('3051',5+i*9,'Webbshop: tryck och affischer',Math.round((3800+rnd()*5200)*k));
+ if(m===3||m===9)e('3990',18,'Bidrag från regionen, digitalisering',12500);
+ e('4010',8,'Tryckeriet Väst, papper och tryck',Math.round((4200+rnd()*2600)*k));
+ e('5010',1,`Hyra kontor Hamngatan 4, ${MR.monthName(m)}`,14500);
+ e('5060',28,'Städning kontoret',1180);
+ e('5420',2,'Designprogram, månadslicens',1460);e('5420',6,'Kontorspaket, e-post och lagring',838);if(rnd()<.4)e('5460',14,'Pärmar, kuvert och skrivarpapper',Math.round(340+rnd()*900));
+ if(rnd()<.7)e('5800',10+Math.floor(rnd()*12),pick(['Tåg till kundmöte Stockholm','Hotell en natt, kundbesök','Bilhyra två dagar, fotografering']),Math.round(1400+rnd()*3200));
+ e('5910',4,'Annonser i sociala medier',Math.round(2500+rnd()*3500)*(m>=10?1.8:1));
+ e('6530',20,'Redovisningsbyrån, löpande bokföring',3250);e('6570',27,'Bankavgift',145);
+ if(m!==12){e('7210',25,`Lön ${MR.monthName(m)}`,m===7?58000:46000);e('7510',25,`Arbetsgivaravgifter ${MR.monthName(m)}`,MR.r2((m===7?58000:46000)*.3142));e('7410',25,'Tjänstepension',3680);}
+ if(m%3===0)e('8410',30,'Ränta företagslån',612);
+}
+const inc=a=>/^3/.test(a);const fin=a=>/^8/.test(a);
+const sectionsFor=(from,to)=>{
+ const by={};for(const [d,,a,,v] of book)if(d>=from&&d<=to)by[a]=(by[a]||0)+v;
+ const rs={},es={},fs={};
+ for(const [a,v] of Object.entries(by)){const [name,group]=ACC[a];const tgt=inc(a)?rs:fin(a)?fs:es;(tgt[group]=tgt[group]||{title:group,rows:[],subtotal:0});tgt[group].rows.push({account_number:a,account_name:name,amount:MR.r2(v)});tgt[group].subtotal=MR.r2(tgt[group].subtotal+(fin(a)?-v:v))}
+ const L=o=>Object.values(o);
+ const r=L(rs),x=L(es),f=L(fs);
+ const tr=MR.r2(r.reduce((t,s)=>t+s.subtotal,0)),te=MR.r2(x.reduce((t,s)=>t+s.subtotal,0)),tf=MR.r2(f.reduce((t,s)=>t+s.subtotal,0));
+ return {revenue_sections:r,total_revenue:tr,expense_sections:x,total_expenses:te,financial_sections:f,total_financial:tf,net_result:MR.r2(tr-te+tf),period:{start:from,end:to}};
+};
+const OPEN=212400;
+const cashDelta=(a,v)=>inc(a)?v*(a==='3990'?1:1.25):-(a==='5800'||a==='5420'||a==='5910'||a==='4010'||a==='5010'||a==='5060'||a==='5460'||a==='6530'?v*1.25:v);
+const ds={preliminary:true,accounting_method:'accrual',unbooked_transactions:0};
+const later=(ms)=>new Promise(r=>setTimeout(r,ms));
+window.DEMO={
+ name:'Fyrbåk Design AB',kind:'demo',today:'2026-12-11',
+ async periods(){return {periods:[P]}},
+ async kpi(){await later(60);return {months:months.map(mo=>{const s=sectionsFor(mo.from,mo.to);const inc=MR.r2(s.total_revenue+Math.max(0,s.total_financial));const ex=MR.r2(s.total_expenses+Math.max(0,-s.total_financial));return {income:inc,expenses:ex,net:MR.r2(inc-ex)}}),data_status:ds}},
+ async income(_p,from,to){await later(90);return {...sectionsFor(from,to),data_status:ds}},
+ async ledger(_p,from,to,a,b){
+  await later(80);
+  const ab=(acc)=>acc>=a&&acc<=b;
+  const accounts=[];
+  if(ab('1930')){
+   let open=OPEN;for(const [d,,acc,,v] of book)if(d<from)open+=cashDelta(acc,v);
+   open=MR.r2(open);let bal=open;const lines=[];
+   for(const [d,vn,acc,t,v] of book)if(d>=from&&d<=to){const x=MR.r2(cashDelta(acc,v));bal=MR.r2(bal+x);lines.push({date:d,voucher_series:'A',voucher_number:vn,description:t,debit:x>0?x:0,credit:x<0?-x:0,balance:bal})}
+   accounts.push({account_number:'1930',account_name:'Företagskonto',opening_balance:open,lines,closing_balance:bal});
+  }
+  for(const acc of Object.keys(ACC).sort())if(ab(acc)){
+   const lines=book.filter(r=>r[2]===acc&&r[0]>=from&&r[0]<=to).map(([d,vn,,t,v])=>({date:d,voucher_series:'A',voucher_number:vn,description:t,debit:inc(acc)?0:v,credit:inc(acc)?v:0}));
+   if(lines.length)accounts.push({account_number:acc,account_name:ACC[acc][0],opening_balance:0,lines,closing_balance:0});
+  }
+  return {accounts,has_more:false,data_status:ds};
+ },
+ async balance(_p,asOf){
+  await later(70);
+  const mo=months.find(x=>x.from<=asOf&&asOf<=x.to)||months[0];
+  let out=0,inn=0;for(const [d,,a,,v] of book)if(d>=mo.from&&d<=asOf){if(a==='3041'||a==='3051')out+=v*.25;else if(['4010','5010','5060','5420','5460','5800','5910','6530'].includes(a))inn+=v*.25}
+  return {asset_sections:[],equity_liability_sections:[{title:'Moms',rows:[{account_number:'2611',account_name:'Utgående moms 25 %',amount:MR.r2(out)},{account_number:'2641',account_name:'Ingående moms',amount:MR.r2(-inn)}],subtotal:MR.r2(out-inn)}],data_status:ds};
+ },
+ async unpaid(){
+  await later(50);
+  return {invoices:[
+   {number:'1088',name:'Ekvik Bygg AB',due_date:'2026-11-24',remaining_amount:23750},
+   {number:'1094',name:'Tångvallens camping',due_date:'2026-12-02',remaining_amount:8125},
+   {number:'1101',name:'Kustlinjen Rederi AB',due_date:'2026-12-28',remaining_amount:31250},
+  ],supplier_invoices:[
+   {number:'TV-5521',name:'Tryckeriet Väst',due_date:'2026-12-15',remaining_amount:6830},
+   {number:'R-2611',name:'Redovisningsbyrån',due_date:'2026-12-30',remaining_amount:4062.5},
+  ]};
+ },
+};
+})();
+</script>
+
+<script>
+(function(){
+const MR=window.MR;
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const todayIso=()=>{const d=new Date();return MR.iso(d.getFullYear(),d.getMonth()+1,d.getDate())};
+
+// ---------- sources ----------
+const SRV='Accounted';
+let mcp=null;
+const payloadOf=r=>r&&r.payload!=null?r.payload:r;
+const call=async(tool,input)=>{const r=await mcp.callTool(SRV,tool,input);const p=payloadOf(r);if(p&&p.error)throw Object.assign(new Error(p.error.message_sv||p.error.message_en||p.error.message||'Fel från Accounted'),{code:p.error.code});return typeof p==='string'?JSON.parse(p):p};
+const MCP={
+ kind:'mcp',name:'',
+ periods:()=>call('accounted_list_fiscal_periods',{}),
+ kpi:pid=>call('accounted_get_kpi_report',{period_id:pid,metrics:['months','cash_position','vat_liability']}),
+ income:(pid,from,to)=>call('accounted_get_income_statement',{period_id:pid,from_date:from,to_date:to}),
+ async ledger(pid,from,to,a,b){
+  const pages=[];let offset=0;
+  for(let i=0;i<10;i++){
+   const p=await call('accounted_get_general_ledger',{period_id:pid,from_date:from,to_date:to,account_from:a,account_to:b,limit:100,offset});
+   pages.push(p);
+   if(!p.has_more)break;
+   offset=p.next_offset!=null?p.next_offset:offset+(p.count||100);
+  }
+  const m=MR.mergeLedger(pages);m.has_more=!!pages[pages.length-1].has_more;m.data_status=pages[0].data_status;return m;
+ },
+ balance:(pid,asOf)=>call('accounted_get_balance_sheet',{period_id:pid,as_of_date:asOf}),
+ async unpaid(){
+  const inv=[];const seen=new Set();
+  const missing=[];
+  for(const s of ['sent','partially_paid','overdue']){try{const p=await call('accounted_list_invoices',{status:s,document_type:'invoice',limit:100});for(const x of p.invoices||[])if(!seen.has(x.id)){seen.add(x.id);inv.push(x)}}catch(e){missing.push('invoices');break}}
+  let sup=[];try{sup=(await call('accounted_list_supplier_invoices',{status:'to_pay',limit:100})).invoices||[]}catch(e){missing.push('supplier_invoices')}
+  const pick=x=>({number:x.invoice_number||x.supplier_invoice_number||x.arrival_number||'',name:x.customer_name||x.supplier_name||'',due_date:x.due_date,remaining_amount:+(x.remaining_amount??x.total??0)});
+  return {invoices:inv.filter(x=>+x.remaining_amount>0).map(pick),supplier_invoices:sup.filter(x=>+(x.remaining_amount??x.total)>0).map(pick),missing};
+ },
+};
+async function apiCall(name,o={}){
+ const r=await fetch('/api/accounted/'+name+(o.query||''),o.body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o.body)}:{});
+ let j=null;try{j=await r.json()}catch(e){}
+ if(!r.ok){const e=(j&&j.error)||{};throw Object.assign(new Error(e.message||('HTTP '+r.status)),{status:r.status,code:e.code})}
+ return j;
+}
+const qs=o=>'?'+new URLSearchParams(o).toString();
+const API={
+ kind:'api',name:'',
+ periods:()=>apiCall('periods'),
+ kpi:pid=>apiCall('kpi',{query:qs({period_id:pid})}),
+ income:(pid,from,to)=>apiCall('income',{query:qs({period_id:pid,from,to})}),
+ ledger:(pid,from,to,a,b)=>apiCall('ledger',{query:qs({period_id:pid,from,to,account_from:a,account_to:b})}),
+ balance:(pid,asOf)=>apiCall('balance',{query:qs({period_id:pid,as_of:asOf})}),
+ unpaid:()=>apiCall('unpaid'),
+};
+
+// ---------- state ----------
+const S={src:window.DEMO,period:null,months:[],idx:0,kpi:null,unpaid:null,cache:new Map(),shown:null,playing:false,drill:null,gen:0,today:todayIso()};
+const memo=(k,f)=>{if(!S.cache.has(k)){const p=f();S.cache.set(k,p);p.catch(()=>S.cache.delete(k))}return S.cache.get(k)};
+const errText=e=>e&&e.status===401?'Accounted godkände inte nyckeln.':e&&e.code==='INSUFFICIENT_SCOPE'?'Nyckeln saknar behörighet att läsa rapporter (reports:read).':(e&&e.message)||'Något gick fel.';
+
+// ---------- the flow ----------
+const INC=['#d88a1e','#e5a650','#eebd7c','#f3d1a5','#f7e2c6'];
+const OUTC=['#3c47a8','#5560bd','#7079cc','#8d95d9','#aab0e4','#c3c8ee','#d7daf3'];
+const colorOf=(f)=>{let i=0,o=0;const map={};for(const n of f.inc)map[n.key]=n.kind==='loss'?'#c2412d':INC[Math.min(i++,INC.length-1)];for(const n of f.out)map[n.key]=n.kind==='keep'?'#1f8a70':OUTC[Math.min(o++,OUTC.length-1)];return map};
+const darker=(hex,k=.45)=>{const n=parseInt(hex.slice(1),16);const c=[(n>>16)&255,(n>>8)&255,n&255].map(v=>Math.round(v*(1-k)+28*k));return `rgb(${c.join(',')})`};
+
+function layout(f,W){
+ const narrow=W<700;
+ const H=narrow?Math.max(300,Math.round(W*.85)):Math.round(Math.min(560,Math.max(380,W*.42)));
+ const lab=narrow?0:Math.min(240,W*.21);
+ const nw=narrow?10:12,gap=narrow?6:10,pad=8;
+ const x0=lab,x1=W/2-nw/2,x2=W-lab-nw;
+ const n=Math.max(f.inc.length,f.out.length,1);
+ const total=Math.max(f.total,f.inc.reduce((t,x)=>t+x.v,0),f.out.reduce((t,x)=>t+x.v,0))||1;
+ const sc=(H-pad*2-gap*(n-1))/total;
+ const h=v=>v>0?Math.max(2,v*sc):0;
+ const stack=(arr,x)=>{const tot=arr.reduce((t,a)=>t+h(a.v),0)+gap*Math.max(0,arr.length-1);let y=(H-tot)/2;return arr.map(a=>{const r={...a,x,y,h:h(a.v)};y+=r.h+gap;return r})};
+ const L=stack(f.inc,x0),R=stack(f.out,x2);
+ const midH=Math.max(L.reduce((t,a)=>t+a.h,0),R.reduce((t,a)=>t+a.h,0));
+ const my=(H-midH)/2;
+ let ya=my,yb=my;
+ for(const a of L){a.my=ya;ya+=a.h}
+ for(const a of R){a.my=yb;yb+=a.h}
+ return {W,H,narrow,nw,x0,x1,x2,L,R,mid:{x:x1,y:my,h:midH}};
+}
+const ribbon=(xa,ya,ha,xb,yb,hb)=>{const c=(xa+xb)/2;return `M${xa},${ya}C${c},${ya} ${c},${yb} ${xb},${yb}L${xb},${yb+hb}C${c},${yb+hb} ${c},${ya+ha} ${xa},${ya+ha}Z`};
+const center=(xa,ya,xb,yb)=>{const c=(xa+xb)/2;return `M${xa},${ya}C${c},${ya} ${c},${yb} ${xb},${yb}`};
+
+function drawFlow(f,{particles=true}={}){
+ const svg=$('sk');const W=Math.max(300,svg.parentNode.clientWidth);
+ if(!f||f.total<.005){svg.setAttribute('viewBox',`0 0 ${W} 220`);svg.innerHTML='';$('empty').hidden=false;$('empty').textContent=f?`Inget bokfört i ${MR.monthName(curMonth().m)} än.`:'';$('legend').innerHTML='';return}
+ $('empty').hidden=true;
+ const g=layout(f,W);const col=colorOf(f);
+ svg.setAttribute('viewBox',`0 0 ${g.W} ${g.H}`);
+ let s='';
+ const rib=(n,isL)=>{
+  const c=col[n.key];
+  const d=isL?ribbon(n.x+g.nw,n.y,n.h,g.x1,n.my,n.h):ribbon(g.x1+g.nw,n.my,n.h,n.x,n.y,n.h);
+  s+=`<path class="rib" data-k="${esc(n.key)}" d="${d}" fill="${c}" fill-opacity="${n.kind==='loss'?.35:.5}"${n.kind==='loss'?' stroke="#c2412d" stroke-dasharray="4 4" stroke-opacity=".6"':''}/>`;
+  if(particles&&!reduce&&n.h>=3&&n.kind!=='loss'){
+   const w=Math.max(2.5,Math.min(7,n.h*.28)),gp=Math.round(Math.max(18,Math.min(64,70-n.h*.9)));
+   const cd=isL?center(n.x+g.nw,n.y+n.h/2,g.x1,n.my+n.h/2):center(g.x1+g.nw,n.my+n.h/2,n.x,n.y+n.h/2);
+   s+=`<path class="dots" d="${cd}" stroke="${darker(c)}" stroke-opacity=".55" stroke-width="${w}" stroke-dasharray="0 ${gp}" style="--g:${gp}px;--d:${(gp/46).toFixed(2)}s"/>`;
+  }
+ };
+ g.L.forEach(n=>rib(n,true));g.R.forEach(n=>rib(n,false));
+ s+=`<rect x="${g.x1}" y="${g.mid.y}" width="${g.nw}" height="${g.mid.h}" rx="3" fill="#1c2140"/>`;
+ const lab=(n,isL)=>{
+  const c=col[n.key];
+  s+=`<g class="node" data-k="${esc(n.key)}" tabindex="0" role="button" aria-label="${esc(n.label)} ${esc(MR.kr(n.v))}"><rect x="${n.x}" y="${n.y}" width="${g.nw}" height="${Math.max(n.h,2)}" rx="3" fill="${c}"/>`;
+  if(!g.narrow){n._ly=n.y+n.h/2}
+  s+='</g>';
+ };
+ g.L.forEach(n=>lab(n,true));g.R.forEach(n=>lab(n,false));
+ if(!g.narrow){
+  // labels, pushed apart so they never collide
+  const place=(arr)=>{
+   const need=arr.map(n=>40+(MR.wrap(n.label,30).length-1)*17);
+   const ys=arr.map(n=>n.y+n.h/2);
+   for(let i=1;i<ys.length;i++)if(ys[i]-ys[i-1]<need[i])ys[i]=ys[i-1]+need[i];
+   const over=ys.length?ys[ys.length-1]-(g.H-22):0;
+   if(over>0){ys[ys.length-1]-=over;for(let i=ys.length-2;i>=0;i--)if(ys[i+1]-ys[i]<need[i+1])ys[i]=ys[i+1]-need[i+1]}
+   return ys};
+  const ly=place(g.L),ry=place(g.R);
+  const txt=(n,y,isL)=>{
+   const x=isL?n.x-12:n.x+g.nw+12,a=isL?'end':'start';
+   const base=isL?f.income:f.costs;
+   const share=n.kind==='keep'||n.kind==='loss'||!base?'':` <tspan class="pct">${MR.pct(n.v/base)}</tspan>`;
+   const lines=MR.wrap(n.label,30);
+   const top=y-3-(lines.length-1)*17;
+   s+=lines.map((t,j)=>`<text class="lbl" x="${x}" y="${top+j*17}" text-anchor="${a}">${esc(t)}</text>`).join('')+`<text class="amt" x="${x}" y="${y+16}" text-anchor="${a}"${n.kind==='keep'?' fill="#1f8a70"':n.kind==='loss'?' fill="#c2412d"':''}>${esc(MR.kr(n.v))}${share}</text>`;
+  };
+  g.L.forEach((n,i)=>txt(n,ly[i],true));g.R.forEach((n,i)=>txt(n,ry[i],false));
+ }
+ svg.innerHTML=s;
+ // legend for small screens and screen readers
+ const li=(n)=>`<li><button type="button" data-k="${esc(n.key)}"><span class="sw" style="background:${col[n.key]}"></span><span class="nm">${esc(n.label)}</span><span class="v">${esc(MR.kr(n.v))}</span></button></li>`;
+ $('legend').innerHTML=`<li class="side">Pengar in</li>${f.inc.map(li).join('')}<li class="side">Pengar ut</li>${f.out.map(li).join('')}`;
+}
+
+// Tween between two months, value by value, so the flow grows and shrinks instead of jumping.
+let raf=0;
+function showFlow(f){
+ cancelAnimationFrame(raf);
+ const from=S.shown;S.shown=f;
+ if(!from||reduce||!f||from.total<.005||f.total<.005){drawFlow(f);return}
+ const val=(arr,k)=>{const n=arr.find(x=>x.key===k);return n?n.v:0};
+ const merge=(a,b)=>{const keys=[...b.map(x=>x.key),...a.filter(x=>!b.some(y=>y.key===x.key)).map(x=>x.key)];return keys.map(k=>({...(b.find(x=>x.key===k)||a.find(x=>x.key===k)),from:val(a,k),to:val(b,k)}))};
+ const I=merge(from.inc,f.inc),O=merge(from.out,f.out);
+ const t0=performance.now(),D=650;
+ const step=now=>{
+  const t=Math.min(1,(now-t0)/D),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+  const lerp=n=>({...n,v:n.from+(n.to-n.from)*e});
+  const ii=I.map(lerp).filter(n=>n.v>.004),oo=O.map(lerp).filter(n=>n.v>.004);
+  const tot=Math.max(ii.reduce((s,n)=>s+n.v,0),oo.reduce((s,n)=>s+n.v,0));
+  const inc=ii.filter(n=>n.kind==='income').reduce((s,n)=>s+n.v,0),cst=oo.filter(n=>n.kind==='cost').reduce((s,n)=>s+n.v,0);
+  if(t<1){drawFlow({inc:ii,out:oo,total:tot,income:inc,costs:cst},{particles:false});raf=requestAnimationFrame(step)}
+  else drawFlow(f);
+ };
+ raf=requestAnimationFrame(step);
+}
+
+// ---------- page ----------
+const curMonth=()=>S.months[S.idx];
+function sentence(f,mo){
+ const mn=MR.monthName(mo.m);
+ if(!f||f.total<.005)return `I ${mn} finns inget bokfört i resultaträkningen än.`;
+ const n=(v,c)=>`<span class="n ${c}">${esc(MR.kr(v))}</span>`;
+ const head=`I ${mn} kom ${n(f.income,'in')} in och ${n(f.costs,'out')} gick ut.`;
+ if(f.result>.004)return `${head} ${n(f.result,'keep')} blev kvar.`;
+ if(f.result<-.004)return `${head} Underskottet blev ${n(-f.result,'loss')}.`;
+ return `${head} Det gick precis jämnt ut.`;
+}
+function renderMonthNav(){
+ const mo=curMonth();$('mname').textContent=mo?`${MR.monthName(mo.m)[0].toUpperCase()+MR.monthName(mo.m).slice(1)} ${mo.y}`:'–';
+ $('prev').disabled=S.idx<=0;$('next').disabled=S.idx>=lastOpen();
+ $('tipsM').textContent=mo?MR.monthName(mo.m):'månaden';
+}
+const lastOpen=()=>{let i=0;S.months.forEach((m,j)=>{if(m.from<=S.today)i=j});return i};
+function renderStrip(){
+ const k=S.kpi&&S.kpi.months||[];
+ const max=Math.max(1,...k.map(x=>Math.max(+x.income||0,+x.expenses||0)));
+ const lo=lastOpen();
+ $('strip').innerHTML=S.months.map((mo,i)=>{
+  const x=k[i]||{income:0,expenses:0,net:0};const hi=(+x.income||0)/max*50,ho=(+x.expenses||0)/max*50;
+  const net=+x.net||0;const dy=Math.max(-48,Math.min(48,net/max*50));
+  const lab=MR.monthName(mo.m).slice(0,3);
+  return `<button class="mo${i===S.idx?' sel':''}" type="button" data-i="${i}"${i>lo?' disabled':''} aria-label="${MR.monthName(mo.m)} ${mo.y}: in ${esc(MR.kr(x.income||0))}, ut ${esc(MR.kr(x.expenses||0))}"${i===S.idx?' aria-current="true"':''}><span class="bars"><span class="ax"></span><span class="bi" style="height:${hi}%"></span><span class="bo" style="height:${ho}%;transform:translate(5%,100%);bottom:50%"></span>${(x.income||x.expenses)?`<span class="dot" style="bottom:calc(50% + ${dy}% - 3.5px);background:${net>=0?'var(--keep)':'var(--loss)'}"></span>`:''}</span><span class="ml">${lab}</span></button>`;
+ }).join('');
+ const p=S.period;$('yearH').textContent=p?p.name||'Året':'Året';
+}
+function renderCash(c,mo){
+ const sp=$('spark');
+ if(!c){$('cash').textContent='–';$('cashSub').textContent='Inget kassa- eller bankkonto (19xx) har bokningar här.';sp.innerHTML='';return}
+ $('cash').textContent=MR.kr(c.close,{whole:Math.abs(c.close)>=1000});
+ const ch=c.change;
+ $('cashSub').innerHTML=`på kassa- och bankkonton den ${+mo.to.slice(8)} ${MR.monthName(mo.m)}. ${Math.abs(ch)<.005?'Oförändrat under månaden.':`<span class="${ch>0?'up':'down'}">${ch>0?'Upp':'Ned'} ${esc(MR.kr(Math.abs(ch)))}</span> under månaden.`}`;
+ const W=320,H=56,t0=Date.parse(mo.from),t1=Date.parse(mo.to)||t0+1;
+ const ys=c.pts.map(p=>p[1]);const mn=Math.min(...ys),mx=Math.max(...ys);const r=mx-mn||1;
+ const X=d=>((Date.parse(d)-t0)/Math.max(1,t1-t0))*W,Y=v=>H-4-((v-mn)/r)*(H-8);
+ let d='',lastY=null;for(const [dt,v] of c.pts){const x=X(dt).toFixed(1),y=Y(v).toFixed(1);d+=d?`H${x}V${y}`:`M${x},${y}`;lastY=y}
+ sp.setAttribute('viewBox',`0 0 ${W} ${H}`);sp.setAttribute('preserveAspectRatio','none');
+ sp.innerHTML=`<path d="${d}" fill="none" stroke="#1c2140" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+}
+function renderVat(v){
+ if(v==null){$('vat').textContent='–';$('vatSub').textContent='Inga momskonton (26xx) i balansräkningen.';return}
+ $('vat').textContent=MR.kr(Math.abs(v));
+ $('vatSub').textContent=v>0?`att betala till Skatteverket enligt momskontona vid månadens slut.`:v<0?'att få tillbaka från Skatteverket enligt momskontona vid månadens slut.':'Momskontona går jämnt upp.';
+}
+function renderUnpaid(u){
+ if(!u){$('owed').textContent='–';$('owedSub').textContent='Kunde inte läsa fakturorna.';$('oweList').innerHTML='';return}
+ const ci=u.invoices||[],si=u.supplier_invoices||[];const miss=u.missing||[];
+ if(miss.length===2){$('owed').textContent='–';$('owedSub').textContent='Kunde inte läsa fakturorna. En API-nyckel behöver behörigheterna invoices:read och suppliers:read för den här delen.';$('oweList').innerHTML='';return}
+ const gap=miss.includes('invoices')?' Kundfakturorna kunde inte läsas.':miss.includes('supplier_invoices')?' Leverantörsfakturorna kunde inte läsas.':'';
+ const cs=ci.reduce((t,x)=>t+x.remaining_amount,0),ss=si.reduce((t,x)=>t+x.remaining_amount,0);
+ if(!ci.length&&!si.length){$('owed').textContent='0 kr';$('owedSub').textContent=gap?gap.trim():'Inga obetalda kund- eller leverantörsfakturor i Accounted.';$('oweList').innerHTML='';return}
+ $('owed').textContent=MR.kr(cs);
+ $('owedSub').textContent=`från ${ci.length===1?'en kund':ci.length+' kundfakturor'}${si.length?`. Du ska själv betala ${MR.kr(ss)} till leverantörer.`:'.'}${gap}`;
+ const rows=[...ci.map(x=>({...x,who:'k'})),...si.map(x=>({...x,who:'l'}))].sort((a,b)=>a.due_date<b.due_date?-1:1).slice(0,5);
+ $('oweList').innerHTML=rows.map(x=>{const late=x.due_date&&x.due_date<S.today;return `<li><span>${x.who==='l'?'Till ':''}${esc(x.name||'Okänd')} <span class="${late?'late':'mut'}">${late?`förföll ${esc(MR.short(x.due_date))}`:`förfaller ${esc(MR.short(x.due_date))}`}</span></span><span class="v">${x.who==='l'?'−':''}${esc(MR.kr(x.remaining_amount))}</span></li>`}).join('');
+}
+
+async function loadMonth(i,{fromPlay=false}={}){
+ S.idx=Math.max(0,Math.min(i,S.months.length-1));
+ const gen=++S.gen;const mo=curMonth();const pid=S.period.id;
+ renderMonthNav();renderStrip();closeDrill();
+ const fP=memo(`is|${mo.key}`,()=>S.src.income(pid,mo.from,mo.to));
+ const cP=memo(`cash|${mo.key}`,()=>S.src.ledger(pid,mo.from,mo.to,'1900','1999'));
+ const bP=memo(`bs|${mo.key}`,()=>S.src.balance(pid,mo.to<S.today?mo.to:S.today));
+ let is;
+ try{is=await fP}catch(e){if(gen!==S.gen)return;$('sentence').textContent='Kunde inte hämta månaden.';$('note').textContent=errText(e);showFlow(null);return}
+ if(gen!==S.gen)return;
+ const f=MR.buildFlow(is);S.flow=f;
+ $('sentence').innerHTML=sentence(f,mo);
+ const notes=MR.notes(is.data_status);
+ $('note').innerHTML=notes.length?notes.map((t,j)=>j===0?`<b>${esc(t)}</b>`:esc(t)).join(' '):'';
+ showFlow(f);
+ // prefetch the next month while this one is on screen
+ const nx=S.months[S.idx+1];if(nx&&nx.from<=S.today)memo(`is|${nx.key}`,()=>S.src.income(pid,nx.from,nx.to));
+ const [c,b]=await Promise.allSettled([cP,bP]);
+ if(gen!==S.gen)return;
+ const cash=c.status==='fulfilled'?MR.cashOf(c.value,mo.from,mo.to<S.today?mo.to:S.today):null;
+ renderCash(cash,mo);
+ const vat=b.status==='fulfilled'?MR.vatOf(b.value):null;
+ renderVat(vat);
+ const k=S.kpi&&S.kpi.months||[];
+ const prev=S.idx>0?k[S.idx-1]:null;
+ const last3=k.slice(Math.max(0,S.idx-2),S.idx+1).filter(Boolean);
+ const avg=last3.length?last3.reduce((t,x)=>t+(+x.net||0),0)/last3.length:0;
+ const runway=cash&&avg<0&&cash.close>0&&cash.close/-avg<12?cash.close/-avg:null;
+ const tips=MR.insights({m:mo.m,prevM:S.idx>0?S.months[S.idx-1].m:null,flow:f,prev,unpaid:S.unpaid,today:S.today,vat,runway});
+ $('tips').innerHTML=tips.length?tips.map(t=>`<p class="tip" style="--c:${t.c}">${esc(t.t)}</p>`).join(''):'<p class="tip mut">Inget särskilt att lyfta den här månaden.</p>';
+}
+
+// ---------- drill-down ----------
+function closeDrill(){S.drill=null;$('drill').hidden=true;$('sk').classList.remove('dim');document.querySelectorAll('#sk .on').forEach(e=>e.classList.remove('on'))}
+async function openDrill(key){
+ const f=S.shown;if(!f)return;const n=[...f.inc,...f.out].find(x=>x.key===key);if(!n)return;
+ const mo=curMonth();const mn=MR.monthName(mo.m);
+ S.drill=key;$('drill').hidden=false;$('drillH').textContent=`${n.label} i ${mn}: ${MR.kr(n.v)}`;
+ highlight(key);
+ const tb=$('drillT').querySelector('tbody');tb.innerHTML='';$('drillT').hidden=true;
+ if(n.kind==='keep'||n.kind==='loss'){$('drillS').textContent=n.kind==='keep'?'Det som blev kvar när kostnaderna var betalda: intäkter minus kostnader.':'Kostnaderna var större än intäkterna. Skillnaden har tagits från kassan eller lånats.';return}
+ const accs=[...new Set(n.rows.map(r=>r.account_number))].sort();
+ if(!accs.length){$('drillS').textContent='Inga konton att visa.';return}
+ $('drillS').textContent=`Hämtar verifikationer på ${accs.length===1?'konto '+accs[0]:accs.length+' konton'}…`;
+ try{
+  const gl=await memo(`gl|${mo.key}|${accs[0]}|${accs[accs.length-1]}`,()=>S.src.ledger(S.period.id,mo.from,mo.to,accs[0],accs[accs.length-1]));
+  if(S.drill!==key)return;
+  const set=new Set(accs);
+  const rows=(gl.accounts||[]).filter(a=>set.has(String(a.account_number))).flatMap(a=>(a.lines||[]).map(l=>({...l,acc:a.account_number,v:(+l.debit||0)-(+l.credit||0)})));
+  rows.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.voucher_number||0)-(b.voucher_number||0));
+  const show=rows.slice(0,80);
+  tb.innerHTML=show.map(r=>{const v=n.kind==='income'?-r.v:r.v;return `<tr><td>${esc(r.date)}</td><td class="ver">${esc((r.voucher_series||'')+(r.voucher_number??''))}</td><td class="ver">${esc(r.acc)}</td><td>${esc(r.description||'')}</td><td class="r">${esc(MR.kr(v))}</td></tr>`}).join('');
+  $('drillT').hidden=!show.length;
+  $('drillS').textContent=!rows.length?'Inga verifikationer hittades.':rows.length>show.length?`Visar de första ${show.length} av ${rows.length} raderna.`:`${rows.length} ${rows.length===1?'rad':'rader'} från huvudboken.`;
+ }catch(e){if(S.drill===key)$('drillS').textContent=errText(e)}
+}
+function highlight(key){
+ const svg=$('sk');svg.classList.toggle('dim',!!key);
+ svg.querySelectorAll('[data-k]').forEach(el=>el.classList.toggle('on',el.getAttribute('data-k')===key));
+}
+
+// ---------- play the year ----------
+let playT=0;
+function stopPlay(){S.playing=false;clearTimeout(playT);$('play').querySelector('span').textContent='Spela upp året'}
+async function play(){
+ if(S.playing){stopPlay();return}
+ S.playing=true;$('play').querySelector('span').textContent='Stoppa';
+ const lo=lastOpen();let i=0;
+ const tick=async()=>{
+  if(!S.playing)return;
+  await loadMonth(i,{fromPlay:true});
+  if(!S.playing)return;
+  if(i>=lo){stopPlay();return}
+  i++;playT=setTimeout(tick,reduce?2200:1700);
+ };
+ tick();
+}
+
+// ---------- start ----------
+async function start(src,label){
+ stopPlay();S.src=src;S.today=src.today||todayIso();S.cache=new Map();S.shown=null;S.kpi=null;S.unpaid=null;
+ $('who').textContent=label;
+ const live=src.kind!=='demo';
+ $('src').textContent=live?'Din bokföring':'Påhittat exempel';$('src').classList.toggle('live',live);
+ $('sentence').textContent='Hämtar månaden…';
+ const pr=await src.periods();
+ const list=(pr.periods||pr.fiscal_periods||[]).slice().sort((a,b)=>a.period_start<b.period_start?1:-1);
+ if(!list.length)throw Object.assign(new Error('Det finns inget räkenskapsår i Accounted än.'),{code:'NO_PERIOD'});
+ const p=list.find(x=>x.period_start<=S.today&&S.today<=x.period_end)||list[0];
+ S.period=p;S.months=MR.monthsOf(p);
+ // the month to open: last month if this one has just started, else this one
+ const lo=lastOpen();const cur=S.months[lo];
+ S.idx=cur&&S.today<=cur.to&&+S.today.slice(8)<20&&lo>0?lo-1:lo;
+ try{S.kpi=await src.kpi(p.id)}catch(e){S.kpi=null}
+ try{S.unpaid=await src.unpaid()}catch(e){S.unpaid=null}
+ renderUnpaid(S.unpaid);
+ await loadMonth(S.idx);
+}
+
+$('prev').addEventListener('click',()=>{stopPlay();loadMonth(S.idx-1)});
+$('next').addEventListener('click',()=>{stopPlay();loadMonth(S.idx+1)});
+$('play').addEventListener('click',play);
+$('strip').addEventListener('click',e=>{const b=e.target.closest('.mo');if(b&&!b.disabled){stopPlay();loadMonth(+b.dataset.i)}});
+document.addEventListener('keydown',e=>{if(e.target.closest('input'))return;if(e.key==='ArrowLeft'&&!$('prev').disabled){stopPlay();loadMonth(S.idx-1)}else if(e.key==='ArrowRight'&&!$('next').disabled){stopPlay();loadMonth(S.idx+1)}else if(e.key==='Escape')closeDrill()});
+const sk=$('sk');
+sk.addEventListener('click',e=>{const el=e.target.closest('[data-k]');if(el){stopPlay();openDrill(el.getAttribute('data-k'))}});
+sk.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.node')){e.preventDefault();stopPlay();openDrill(e.target.closest('.node').getAttribute('data-k'))}});
+sk.addEventListener('mouseover',e=>{if(S.drill)return;const el=e.target.closest('[data-k]');highlight(el?el.getAttribute('data-k'):null)});
+sk.addEventListener('mouseleave',()=>{if(!S.drill)highlight(null)});
+$('legend').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){stopPlay();openDrill(b.getAttribute('data-k'));$('drill').scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'})}});
+$('drillX').addEventListener('click',closeDrill);
+let rw=0;addEventListener('resize',()=>{clearTimeout(rw);rw=setTimeout(()=>{if(S.shown){drawFlow(S.shown);if(S.drill)highlight(S.drill)}},120)});
+
+function connectedApi(st){
+ API.name=st.company_name||'';
+ $('keyForm').hidden=true;$('keyOff').hidden=false;$('keyErr').textContent='';
+ $('connS').textContent=st.mode==='test'?'Kopplat till Accounted med en testnyckel. Sidan läser bara.':'Kopplat till Accounted. Sidan läser din bokföring och ändrar inget.';
+ return start(API,st.company_name||'Ditt företag').catch(e=>{$('connS').textContent=errText(e);return start(window.DEMO,window.DEMO.name)});
+}
+$('keyForm').addEventListener('submit',async e=>{
+ e.preventDefault();const k=$('keyIn').value.trim();$('keyErr').textContent='Kopplar…';
+ try{const st=await apiCall('key',{body:{key:k}});$('keyIn').value='';connectedApi(st)}
+ catch(err){$('keyErr').textContent=err&&err.status===401?'Accounted godkände inte nyckeln.':errText(err)}
+});
+$('keyOff').addEventListener('click',async()=>{try{await apiCall('logout',{body:{}})}catch(e){}$('keyOff').hidden=true;$('keyForm').hidden=false;$('connS').textContent='Du tittar på ett påhittat exempelföretag. Siffrorna är inte på riktigt.';start(window.DEMO,window.DEMO.name)});
+
+(async()=>{
+ try{if(window.claude&&window.claude.use){mcp=await window.claude.use('mcp')}}catch(e){mcp=null}
+ if(mcp){
+  $('connS').textContent='Kopplat till Accounted i Claude. Sidan läser din bokföring och ändrar inget.';
+  try{await start(MCP,'Ditt företag');return}
+  catch(e){mcp=null;$('connS').textContent=`Kunde inte läsa Accounted: ${errText(e)} Visar exemplet i stället.`}
+ }
+ if(/^https?:$/.test(location.protocol)&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){
+  $('keyForm').hidden=false;
+  try{const st=await apiCall('status');if(st&&st.connected){await connectedApi(st);return}}catch(e){}
+ }
+ start(window.DEMO,window.DEMO.name).catch(e=>{$('sentence').textContent=errText(e)});
+})();
+})();
+</script>
+</body>
+</html>
