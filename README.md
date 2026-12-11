@@ -66,6 +66,22 @@ ACCOUNTED_API_KEY=gnubok_sk_... npm start
 - **Inga extra beroenden:** servern använder inga externa paket. Sidan har ingen statistik och inga spårare. Det enda den hämtar utanför Accounted är typsnitten från Google Fonts.
 - **Exemplet är påhittat:** exempelföretaget och alla siffror i bilderna och videon är påhittade. Utan koppling skickar sidan inget någonstans.
 
+## Tester
+
+```
+npm test
+```
+
+Testerna behöver inga extra paket. De kontrollerar räknelogiken (flödet, underskott, momsen, kassan, månader i brutna räkenskapsår, belopp på svenska och insikterna), att exempelföretagets månader stämmer med nyckeltalen, och den lokala servern mot ett låtsas-Accounted:
+
+- att servern bara läser
+- att nyckeln aldrig skickas tillbaka
+- att andra datorer och sidor nekas
+- att `server.js` och `.git` inte kan hämtas
+- att en saknad behörighet sägs i stället för att visas som 0 kr
+
+Ingen riktig bokföring och ingen riktig nyckel behövs.
+
 ## Vad sidan hämtar
 
 | Det du ser | Källa i Accounted |
@@ -97,6 +113,7 @@ Verktygen i Claude: `accounted_list_fiscal_periods`, `accounted_get_kpi_report`,
 
 - `index.html` är hela sidan, med exempelföretaget inbyggt
 - `server.js` är den lokala servern som hämtar från Accounteds API med din nyckel
+- `test.js` innehåller testerna
 - `docs/` innehåller bilderna och videon
 
 ## Licens
