@@ -12,6 +12,20 @@ https://github.com/FamVibe/manadsrapporten/raw/main/docs/demo.mp4
 
 [Prova med exempelföretaget](https://famvibe.github.io/manadsrapporten/) (påhittade siffror, ingen inloggning)
 
+## Funktioner
+
+- **Animerat pengaflöde:** månadens resultaträkning som ett flöde från intäkter till kostnader. Det som blir kvar visas i grönt. Ett underskott visas som ett eget flöde in, i rött.
+- **Verifikationerna bakom varje flöde:** klicka på ett flöde så hämtas raderna ur huvudboken med datum, verifikationsnummer, konto, text och belopp.
+- **Spela upp året:** månaderna visas en i taget, och flödet växer och krymper mellan dem. Under flödet finns en stapel per månad för pengar in och ut, och en prick för resultatet.
+- **Kassan:** saldot på alla kassa- och bankkonton (1900–1999) vid månadens slut, hur mycket det ändrades och en kurva dag för dag.
+- **Momsen:** moms att betala eller få tillbaka enligt momskontona (26xx och 1650) vid månadens slut.
+- **Obetalt just nu:** obetalda kundfakturor och leverantörsfakturor, där de som har passerat förfallodagen markeras i rött.
+- **Värt att veta:** tre meningar om det som sticker ut, till exempel förfallna fakturor, en kostnad som tar stor del av månaden, resultatet jämfört med månaden innan eller hur länge kassan räcker i samma takt.
+- **Alla företag:** använder grupperna i Accounteds egen resultaträkning, så den fungerar för aktiebolag och enskild firma i alla branscher. Räkenskapsår som inte följer kalenderåret, och ett första år som är kortare eller längre än tolv månader, hanteras också.
+- **Ärliga siffror:** säger när siffrorna är preliminära, när banken inte har synkats på ett tag och när företaget använder kontantmetoden.
+- **Mobil och tangentbord:** fungerar på telefonen. Byt månad med piltangenterna och stäng verifikationerna med Esc. Rörelserna stängs av om du har valt minskade rörelser i datorns inställningar.
+- **Inbyggt exempelföretag:** visar ett påhittat företag tills du kopplar din egen bokföring.
+
 ## Kom igång
 
 Det finns tre sätt. Alla visar samma rapport.
@@ -28,7 +42,7 @@ cd manadsrapporten
 npm start
 ```
 
-Sidan öppnas på `http://localhost:5174`. Klistra in en API-nyckel från Accounted (Inställningar, API-nycklar) längst ner på sidan. Nyckeln behöver behörigheten `reports:read`. För delen om obetalda fakturor behövs också `invoices:read` och `suppliers:read`. Nyckeln hålls bara i minnet i servern på din dator tills du stänger den. Den skickas aldrig till webbläsaren och sparas inte på disk.
+Sidan öppnas på `http://localhost:5174`. Skapa en API-nyckel i Accounted (Inställningar, API-nycklar) och klistra in den längst ner på sidan. Nyckeln behöver behörigheten `reports:read`. För delen om obetalda fakturor behövs också `invoices:read` och `suppliers:read`.
 
 Du kan också ge nyckeln när du startar:
 
@@ -41,31 +55,16 @@ ACCOUNTED_API_KEY=gnubok_sk_... npm start
 ```
 
 **3. Bara titta**
-Öppna `index.html` i webbläsaren, eller länken ovan. Då visas ett påhittat exempelföretag.
+Öppna `index.html` i webbläsaren, eller länken ovan. Då visas exempelföretaget.
 
-## Vad sidan visar
+## Säkerhet och integritet
 
-**Pengaflödet.** Resultaträkningen för månaden, grupperad som Accounted själv grupperar den (till exempel Lokalkostnader eller Reklam och PR). De största grupperna visas var för sig och resten samlas i Övrigt. Går månaden med förlust visas underskottet som ett eget flöde in. Klicka på ett flöde för att se verifikationerna bakom det.
-
-![Verifikationerna bakom ett flöde](docs/verifikationer.png)
-
-**Året.** En stapel per månad för pengar in och ut, och en prick för resultatet. Klicka på en månad eller tryck på Spela upp året.
-
-**Läget.** Saldot på kassa- och bankkonton (19xx) och hur det rörde sig under månaden. Momsen enligt momskontona (26xx) vid månadens slut. Obetalda kundfakturor och leverantörsfakturor just nu.
-
-**Värt att veta.** Tre meningar om det som sticker ut, till exempel förfallna kundfakturor, en kostnad som tar stor del av månaden, resultatet jämfört med månaden innan eller hur länge kassan räcker i samma takt.
-
-![Kassan, momsen och obetalt](docs/laget.png)
-
-Sidan fungerar på mobilen också.
-
-<img src="docs/mobil.png" alt="Månadsrapporten på en mobil" width="300">
-
-## Fungerar för alla företag
-
-Rapporten använder grupperna i Accounteds resultaträkning i stället för en egen lista med konton. Därför fungerar den för aktiebolag och enskild firma i alla branscher, med alla kontoplaner som följer BAS. Räkenskapsår som inte följer kalenderåret, och ett första räkenskapsår som är längre eller kortare än tolv månader, hanteras också.
-
-Siffrorna är preliminära så länge räkenskapsåret är öppet, och sidan säger det. Använder företaget kontantmetoden visas det också, eftersom en faktura då syns i resultatet först när den är betald.
+- **Bara läsning:** koden innehåller inga anrop som skriver till Accounted. I Claude får sidan bara använda sju verktyg, och alla läser. Den lokala servern gör bara GET-anrop mot Accounteds API.
+- **Nyckeln stannar hos dig:** API-nyckeln hålls bara i minnet i servern på din dator tills du stänger den. Den skickas bara till Accounted, aldrig till webbläsaren, och sparas aldrig på disk.
+- **Bara lokalt:** servern lyssnar bara på `127.0.0.1:5174` och svarar bara på anrop från den egna sidan.
+- **Testnycklar fungerar:** du kan prova med en testnyckel från Accounted (`gnubok_sk_test_...`).
+- **Inga extra beroenden:** servern använder inga externa paket. Sidan har ingen statistik och inga spårare. Det enda den hämtar utanför Accounted är typsnitten från Google Fonts.
+- **Exemplet är påhittat:** exempelföretaget och alla siffror i bilderna och videon är påhittade. Utan koppling skickar sidan inget någonstans.
 
 ## Vad sidan hämtar
 
@@ -78,15 +77,27 @@ Siffrorna är preliminära så länge räkenskapsåret är öppet, och sidan sä
 | Obetalt | Listorna över kundfakturor och leverantörsfakturor |
 | Verifikationer | Huvudboken för de konton som ingår i flödet |
 
-I Claude används de här verktygen i Accounteds koppling, och inga andra: `accounted_list_fiscal_periods`, `accounted_get_kpi_report`, `accounted_get_income_statement`, `accounted_get_general_ledger`, `accounted_get_balance_sheet`, `accounted_list_invoices` och `accounted_list_supplier_invoices`. Alla läser.
+Verktygen i Claude: `accounted_list_fiscal_periods`, `accounted_get_kpi_report`, `accounted_get_income_statement`, `accounted_get_general_ledger`, `accounted_get_balance_sheet`, `accounted_list_invoices` och `accounted_list_supplier_invoices`.
 
-Den lokala servern (`server.js`) har inga anrop som skriver till Accounted. Den svarar bara på anrop från din egen dator och har inga externa paket.
+## Skärmbilder
+
+**Verifikationerna bakom ett flöde**
+
+![Verifikationerna bakom ett flöde](docs/verifikationer.png)
+
+**Kassan, momsen, obetalt och tre saker att veta**
+
+![Kassan, momsen och obetalt](docs/laget.png)
+
+**På mobilen**
+
+<img src="docs/mobil.png" alt="Månadsrapporten på en mobil" width="300">
 
 ## Filer
 
 - `index.html` är hela sidan, med exempelföretaget inbyggt
 - `server.js` är den lokala servern som hämtar från Accounteds API med din nyckel
-- `docs/` innehåller bilderna och videon ovan
+- `docs/` innehåller bilderna och videon
 
 ## Licens
 
