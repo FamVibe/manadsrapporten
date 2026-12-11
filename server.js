@@ -93,7 +93,7 @@ const routes = {
   },
   balance: async (q) => {
     if (!isId(q.get('period_id')) || !isDate(q.get('as_of'))) throw bad('Ogiltigt datum');
-    return report('balance-sheet', { period_id: q.get('period_id'), as_of_date: q.get('as_of') });
+    return report('balance-sheet', { period_id: q.get('period_id'), as_of: q.get('as_of') });
   },
   ledger: async (q) => {
     if (!isId(q.get('period_id')) || !isDate(q.get('from')) || !isDate(q.get('to')) || !isAcc(q.get('account_from')) || !isAcc(q.get('account_to'))) throw bad('Ogiltigt urval');

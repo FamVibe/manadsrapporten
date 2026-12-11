@@ -131,6 +131,12 @@ function fakeAccounted() {
     if (p === `/companies/${C}/fiscal-periods`) return send(200, { data: { fiscal_periods: [{ id: P, name: 'År 2026', period_start: '2026-01-01', period_end: '2026-12-31', is_closed: false }] } });
     if (p === `/companies/${C}/reports/kpi`) return send(200, { data: { cashPosition: 10, vatLiability: 2, months: [{ year: 2026, month: 1, income: 100, expenses: 40 }] } });
     if (p === `/companies/${C}/reports/income-statement`) return send(200, { data: { revenue_sections: [sec('In', [['3001', 100]])], expense_sections: [], financial_sections: [] } });
+    if (p === `/companies/${C}/reports/balance-sheet`) {
+      // Like Accounted: unknown query parameters are refused with VALIDATION_ERROR.
+      const keys = [...new URL(req.url, 'http://x').searchParams.keys()];
+      if (keys.some((k) => !['period_id', 'as_of', 'to_date'].includes(k))) return send(400, { error: { code: 'VALIDATION_ERROR', message: 'Unknown query parameter' } });
+      return send(200, { data: { asset_sections: [], equity_liability_sections: [{ title: 'Moms', rows: [{ account_number: '2611', amount: 250 }] }] } });
+    }
     if (p === `/companies/${C}/invoices`) return send(200, { data: [] });
     if (p === `/companies/${C}/supplier-invoices`) return send(403, { error: { code: 'INSUFFICIENT_SCOPE', message: 'suppliers:read saknas' } });
     send(404, { error: { code: 'NOT_FOUND', message: p } });
@@ -175,6 +181,9 @@ test('servern: läser bara, håller nyckeln för sig själv och svarar bara loka
   assert.deepEqual(kpi.json.months[0], { label: '', year: 2026, month: 1, income: 100, expenses: 40, net: 60 });
   const inc = await req(port, `/api/accounted/income?period_id=${P}&from=2026-01-01&to=2026-01-31`);
   assert.equal(inc.json.revenue_sections[0].subtotal, 100);
+  const bs = await req(port, `/api/accounted/balance?period_id=${P}&as_of=2026-01-31`);
+  assert.equal(bs.status, 200, 'balansräkningen ska skickas med de parametrar Accounted godtar');
+  assert.equal(bs.json.equity_liability_sections[0].rows[0].amount, 250);
   const un = await req(port, '/api/accounted/unpaid');
   assert.deepEqual(un.json.missing, ['supplier_invoices'], 'en saknad behörighet ska sägas, inte visas som 0 kr');
 
