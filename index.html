@@ -31,8 +31,8 @@ button{font:inherit;color:inherit}
 .brand{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
 .brand h1{font-size:26px;font-variation-settings:"opsz" 40}
 
-.who{color:var(--mut);font-size:15px}
-.src{display:inline-block;font-size:13px;line-height:1;padding:6px 9px 5px;border-radius:999px;background:var(--band);color:var(--mut);margin-left:4px;vertical-align:2px}
+.who{color:var(--mut);font-size:15px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.src{display:inline-block;font-size:13px;line-height:1;padding:6px 9px 5px;border-radius:999px;background:var(--band);color:var(--mut)}
 .src.live{background:var(--keepS);color:#145c4b}
 .ctrl{display:flex;align-items:center;gap:10px}
 .mnav{display:flex;align-items:center;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden}
@@ -138,7 +138,7 @@ code{font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--band);
 .keyf input{flex:1 1 220px;font:15px ui-monospace,Menlo,Consolas,monospace;padding:9px 12px;border:1.5px solid var(--ink);border-radius:10px}
 .err{color:var(--loss);font-size:15px;min-height:1.4em;margin-top:6px}
 .status{font-size:15px;color:var(--mut);min-height:1.4em}
-.linkb{background:none;border:0;padding:0;margin-left:10px;font-size:15px;color:var(--out);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.linkb{background:none;border:0;padding:0;font-size:15px;color:var(--out);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 
 /* connecting Accounted */
 .setup{background:var(--band);padding:26px 0 32px;margin-top:6px;border-top:3px solid var(--ink)}
@@ -201,7 +201,7 @@ pre code{background:none;padding:0;word-break:normal;white-space:pre}
 <header class="wrap mast">
  <div class="brand">
   <h1>Månadsrapporten</h1>
-  <span class="who"><span id="who">Exempelföretaget</span> <span id="src" class="src">Exempel</span><button class="linkb" id="setupBtn" type="button" aria-controls="setup" aria-expanded="false">Koppla Accounted</button></span>
+  <span class="who"><span id="who">Exempelföretaget</span> <span id="src" class="src">Exempel</span><button class="linkb" id="setupBtn" type="button" aria-controls="setup" aria-expanded="false">Koppla Accounted</button><button class="linkb" id="offBtn" type="button" hidden></button></span>
  </div>
  <div class="ctrl">
   <div class="mnav" role="group" aria-label="Välj månad">
@@ -885,10 +885,15 @@ $('drillX').addEventListener('click',closeDrill);
 let rw=0;addEventListener('resize',()=>{clearTimeout(rw);rw=setTimeout(()=>{if(S.shown){drawFlow(S.shown);if(S.drill)highlight(S.drill)}},120)});
 
 // ---------- connecting Accounted ----------
-let MODE='none',API_ST=null,checked=false;
+let MODE='none',API_ST=null,checked=false,PAUSED=false;
 const why=(e,scope)=>e&&(e.code==='INSUFFICIENT_SCOPE'||e.status===403)?`Nyckeln saknar behörigheten ${scope}.`:e&&e.status===401?'Accounted godkände inte nyckeln.':errText(e);
 function setupView(){
  const btn=$('setupBtn');btn.textContent=MODE==='mcp'||API_ST?'Kopplingen':'Koppla Accounted';
+ const off=$('offBtn');
+ off.hidden=!(API_ST||MODE==='mcp');
+ off.textContent=API_ST?'Koppla från':PAUSED?'Visa min bokföring':'Visa exemplet';
+ off.title=API_ST?'Servern glömmer nyckeln och sidan visar exemplet':PAUSED?'Läs från Accounted igen':'Sluta läsa från Accounted och visa det påhittade exemplet';
+ btn.hidden=MODE==='mcp'&&PAUSED;
  $('noServer').hidden=MODE!=='none';$('steps').hidden=MODE==='none';
  $('steps').classList.toggle('solo',MODE==='mcp');
  $('stKey').hidden=$('stPaste').hidden=MODE==='mcp';
@@ -960,7 +965,21 @@ $('keyForm').addEventListener('submit',async e=>{
  try{const st=await apiCall('key',{body:{key:k}});$('keyIn').value='';connectedApi(st,{check:true})}
  catch(err){$('keyErr').textContent=err&&err.status===401?'Accounted godkände inte nyckeln. Kontrollera att du kopierade hela nyckeln och att den inte är borttagen.':errText(err)}
 });
-$('keyOff').addEventListener('click',async()=>{try{await apiCall('logout',{body:{}})}catch(e){}API_ST=null;checked=false;$('checks').innerHTML='';$('verdict').textContent='';$('checkLead').hidden=false;$('showRep').hidden=$('reCheck').hidden=true;$('stCheck').classList.remove('done');setupView();$('connS').textContent='Du tittar på ett påhittat exempelföretag. Siffrorna är inte på riktigt.';start(window.DEMO,window.DEMO.name)});
+function resetCheck(){checked=false;$('checks').innerHTML='';$('verdict').textContent='';$('checkLead').hidden=false;$('showRep').hidden=$('reCheck').hidden=true;$('stCheck').classList.remove('done')}
+async function disconnectApi(){
+ try{await apiCall('logout',{body:{}})}catch(e){}
+ API_ST=null;resetCheck();setupView();
+ $('connS').textContent='Frånkopplad. Servern har glömt nyckeln. Du tittar på ett påhittat exempelföretag.';
+ await start(window.DEMO,window.DEMO.name);
+}
+// In Claude the connection belongs to Claude, so the page can only stop reading from it.
+async function toggleMcp(){
+ PAUSED=!PAUSED;closeSetup();setupView();
+ if(PAUSED){$('connS').textContent='Sidan läser inte från Accounted just nu och visar ett påhittat exempel. Klicka på Visa min bokföring högst upp för att läsa igen.';await start(window.DEMO,window.DEMO.name)}
+ else{$('connS').textContent='Kopplat till Accounted i Claude. Sidan läser din bokföring och ändrar inget.';await start(MCP,'Ditt företag').catch(e=>{$('connS').textContent=`Kunde inte läsa Accounted: ${errText(e)}`;return start(window.DEMO,window.DEMO.name)})}
+}
+$('keyOff').addEventListener('click',disconnectApi);
+$('offBtn').addEventListener('click',()=>{if(API_ST)disconnectApi();else if(MODE==='mcp')toggleMcp()});
 
 (async()=>{
  const wantSetup=/^#koppla/.test(location.hash);
