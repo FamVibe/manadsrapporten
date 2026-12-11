@@ -903,7 +903,7 @@ function flowPng(f,Wpx,Hpx){
  s+=`<rect x="${g.x1}" y="${g.mid.y}" width="${g.nw}" height="${g.mid.h}" rx="3" fill="#1c2140"/>`;
  for(const n of [...g.L,...g.R])s+=`<rect x="${n.x}" y="${n.y}" width="${g.nw}" height="${Math.max(n.h,2)}" rx="3" fill="${col[n.key]}"/>`;
  s+='</svg>';
- return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=g.W*2;c.height=g.H*2;const x=c.getContext('2d');x.scale(2,2);x.drawImage(img,0,0);res({url:c.toDataURL('image/png'),col})};img.onerror=()=>rej(new Error('Kunde inte rita flödet.'));img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)});
+ return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=g.W*2;c.height=g.H*2;const x=c.getContext('2d');x.scale(2,2);x.drawImage(img,0,0);res({url:c.toDataURL('image/jpeg',.9),col})};img.onerror=()=>rej(new Error('Kunde inte rita flödet.'));img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)});
 }
 const fileSafe=t=>String(t).replace(/[^\p{L}\p{N} ._-]+/gu,' ').replace(/\s+/g,' ').trim();
 async function savePdf(){
@@ -935,7 +935,7 @@ async function savePdf(){
   // the flow as a picture, then its groups as a legend
   if(f.total>.005){
    const pic=await flowPng(f,900,380);const ih=W*380/900;need(ih+4);
-   doc.addImage(pic.url,'PNG',M,y,W,ih);
+   doc.addImage(pic.url,'JPEG',M,y,W,ih);
    y+=ih+6;
    const colW=(W-10)/2;
    const side=(arr,x,title,base)=>{let yy=y;font('bold',10);doc.text(title,x,yy);yy+=5.5;
@@ -977,8 +977,14 @@ async function savePdf(){
   const n=doc.getNumberOfPages();
   for(let i=1;i<=n;i++){doc.setPage(i);font('normal',7.5,MUT);doc.setDrawColor(...RULE);doc.line(M,PH-12,M+W,PH-12);doc.text(T(`Skapad med Månadsrapporten från bokföringen i Accounted${v.live?'':' (påhittat exempel)'}. Den bara läser och ändrar inget.`),M,PH-8);doc.text(`Sida ${i} av ${n}`,M+W,PH-8,{align:'right'})}
   const name=fileSafe(`Månadsrapport ${mo.key} ${v.company}`)+'.pdf';
-  doc.save(name);
-  $('pdfMsg').textContent=`Sparad som ${name}`;
+  // In Claude a page may not download on its own: Claude asks the viewer and saves the file.
+  let dl=null;
+  if(window.claude&&window.claude.use){try{dl=await window.claude.use('downloads')}catch(e){dl=null}}
+  if(dl){
+   $('pdfMsg').textContent='Godkänn att filen sparas.';
+   try{await dl.save({filename:name,data:doc.output('blob')});$('pdfMsg').textContent=`Sparad som ${name}`}
+   catch(e){$('pdfMsg').textContent=e&&e.code==='declined'?'PDF:en sparades inte.':e&&e.code==='rate_limited'?'Vänta en stund och försök igen.':e&&e.code==='host_unavailable'?'Appen kan inte spara filer. Öppna sidan i en webbläsare eller på en dator.':'Det gick inte att spara PDF:en här.'}
+  }else{doc.save(name);$('pdfMsg').textContent=`Sparad som ${name}`}
  }catch(e){$('pdfMsg').textContent=errText(e)}
  finally{btn.disabled=!S.view}
 }
